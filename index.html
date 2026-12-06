@@ -2,8 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Family Hub</title>
+<link rel="manifest" href="manifest.webmanifest" data-own>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml" data-own>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" data-own>
+<meta name="theme-color" content="#ffd23f" media="(prefers-color-scheme: light)" data-own>
+<meta name="theme-color" content="#2a2540" media="(prefers-color-scheme: dark)" data-own>
+<meta name="mobile-web-app-capable" content="yes" data-own>
+<meta name="apple-mobile-web-app-capable" content="yes" data-own>
+<meta name="apple-mobile-web-app-status-bar-style" content="default" data-own>
+<meta name="apple-mobile-web-app-title" content="Family Hub" data-own>
 <link rel="preconnect" href="https://fonts.googleapis.com" data-own>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet" data-own>
 <script type="application/json" id="state">{"members":[{"id":"m1","name":"Mom","color":"#ef4b3f","role":"parent"},{"id":"m2","name":"Dad","color":"#2f6fdb","role":"parent"},{"id":"m3","name":"Ivaan","color":"#1f9d6b","role":"kid"},{"id":"m4","name":"Inara","color":"#9b51e0","role":"kid"}],"todos":[{"id":"t1","text":"Sign field trip form","who":"m2","due":"2026-12-08","done":false},{"id":"t2","text":"Buy concert outfit for Ivaan","who":"m1","due":"2026-12-14","done":false},{"id":"t3","text":"Clean hamster cage","who":"m4","due":"2026-12-07","done":false},{"id":"t4","text":"Book holiday flights","who":"m2","due":"","done":true}],"calId":null,"chores":[{"id":"c1","text":"Make your bed","who":"m3","pts":2,"freq":"daily","days":[]},{"id":"c2","text":"Make your bed","who":"m4","pts":2,"freq":"daily","days":[]},{"id":"c3","text":"Feed the hamster","who":"m4","pts":3,"freq":"daily","days":[]},{"id":"c4","text":"Set the dinner table","who":"m3","pts":3,"freq":"daily","days":[]},{"id":"c5","text":"Tidy your room","who":"m3","pts":5,"freq":"weekly","days":[6]},{"id":"c6","text":"Tidy your room","who":"m4","pts":5,"freq":"weekly","days":[6]},{"id":"c7","text":"20 minutes of reading","who":"m4","pts":4,"freq":"daily","days":[]}],"rewards":[{"id":"r1","text":"30 min extra screen time","cost":15},{"id":"r2","text":"Pick Friday's movie","cost":20},{"id":"r3","text":"Stay up 30 min late","cost":25},{"id":"r4","text":"Ice cream outing","cost":40},{"id":"r5","text":"New book or small toy","cost":75}],"log":[],"redeemed":[],"approve":true,"pin":"","t":1796524217622}</script>
@@ -20,7 +29,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600;margin:0;line-height:1.05;text-wrap:balance}
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
-header.band{background:var(--band);color:var(--bandink);padding-bottom:0}
+header.band{background:var(--band);color:var(--bandink);padding-bottom:0;padding-top:calc(clamp(20px,3vw,40px) + env(safe-area-inset-top,0px));padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+body{padding-bottom:env(safe-area-inset-bottom,0px)}
 .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
 h1{font-size:clamp(32px,5vw,48px)}
 .sub{margin:6px 0 0;font-weight:600}
@@ -115,6 +125,7 @@ details.parent h3{font-size:18px;margin:18px 0 8px}
 .note{font-size:13px;color:var(--mut);margin-top:14px}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:900px){.week{grid-template-columns:minmax(0,1fr)}.day{min-height:0}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bar h2{flex:1 0 100%;font-size:22px}.bar button.pri{margin-left:auto}nav.tabs{gap:0;scrollbar-width:none;margin-top:14px}nav.tabs::-webkit-scrollbar{display:none}nav.tabs button{font-size:15px;padding:10px 12px}.chip{padding:4px 10px;min-height:36px}}
 @media(max-width:600px){form.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.add input[name=text]{grid-column:1/-1}.month div{min-height:64px;font-size:11px}.month .p{border-left-width:0;padding:0;width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block;margin-right:2px}.month .p span{display:none}}
 </style>
 </head>
@@ -446,6 +457,10 @@ if(use){use('artifact').then(a=>{artifact=a;if(!a){standalone=true;loadLocal();r
   }).catch(()=>{gState='err';render()})}
 else{standalone=true;gState='err';loadLocal();render()}
 }
+</script>
+<script data-own>
+/* Installable app: register the offline service worker on the hosted site only (not inside Claude). */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!window.claude)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
