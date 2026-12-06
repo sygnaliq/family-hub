@@ -10,3 +10,8 @@ npm install
 npx playwright install chromium
 npm test
 ```
+
+## Hosting on GitHub Pages
+`.github/workflows/pages.yml` publishes `index.html` on every push to `main`.
+One-time setup: repo **Settings → Pages → Source: GitHub Actions**.
+On the website the app saves to each browser's own storage (no sharing between devices) and the Google Calendar tab is unavailable; those need the Claude artifact version.
