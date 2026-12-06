@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" data-own>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet" data-own>
+<script type="application/json" id="state">{"members":[{"id":"m1","name":"Mom","color":"#ef4b3f","role":"parent"},{"id":"m2","name":"Dad","color":"#2f6fdb","role":"parent"},{"id":"m3","name":"Ivaan","color":"#1f9d6b","role":"kid"},{"id":"m4","name":"Inara","color":"#9b51e0","role":"kid"}],"todos":[{"id":"t1","text":"Sign field trip form","who":"m2","due":"2026-12-08","done":false},{"id":"t2","text":"Buy concert outfit for Ivaan","who":"m1","due":"2026-12-14","done":false},{"id":"t3","text":"Clean hamster cage","who":"m4","due":"2026-12-07","done":false},{"id":"t4","text":"Book holiday flights","who":"m2","due":"","done":true}],"calId":null,"chores":[{"id":"c1","text":"Make your bed","who":"m3","pts":2,"freq":"daily","days":[]},{"id":"c2","text":"Make your bed","who":"m4","pts":2,"freq":"daily","days":[]},{"id":"c3","text":"Feed the hamster","who":"m4","pts":3,"freq":"daily","days":[]},{"id":"c4","text":"Set the dinner table","who":"m3","pts":3,"freq":"daily","days":[]},{"id":"c5","text":"Tidy your room","who":"m3","pts":5,"freq":"weekly","days":[6]},{"id":"c6","text":"Tidy your room","who":"m4","pts":5,"freq":"weekly","days":[6]},{"id":"c7","text":"20 minutes of reading","who":"m4","pts":4,"freq":"daily","days":[]}],"rewards":[{"id":"r1","text":"30 min extra screen time","cost":15},{"id":"r2","text":"Pick Friday's movie","cost":20},{"id":"r3","text":"Stay up 30 min late","cost":25},{"id":"r4","text":"Ice cream outing","cost":40},{"id":"r5","text":"New book or small toy","cost":75}],"log":[],"redeemed":[],"approve":true,"pin":"","t":1796524217622}</script>
+<style data-own>
+/* VOICE: warm, busy-household, friendly but tidy
+   IDEA: the family wall planner on the fridge, live from Google Calendar
+   PICTURE: the week itself, big day columns with hanging times and member dots
+   COLOUR/TYPE: white ground, sunny yellow band, ink #1d1b2f, tomato accent; Fredoka + Nunito Sans
+   LAYOUT: yellow header band with tabs and family chips; view below; tools drawer last */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15141f);--ink:light-dark(#1d1b2f,#f3f1fa);--mut:light-dark(#5f5c73,#a9a6bd);--band:light-dark(#ffd23f,#2a2540);--bandink:light-dark(#1d1b2f,#ffd23f);--card:light-dark(#fbf9f2,#1e1c2c);--line:light-dark(#ebe6d6,#333049);--acc:#ef4b3f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600;margin:0;line-height:1.05;text-wrap:balance}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+header.band{background:var(--band);color:var(--bandink);padding-bottom:0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(32px,5vw,48px)}
+.sub{margin:6px 0 0;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:2px solid currentColor;border-radius:99px;padding:6px 12px;background:transparent;color:inherit;font:600 14px "Nunito Sans";cursor:pointer;min-height:40px}
+.chip[aria-pressed=false]{opacity:.45}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+nav.tabs{display:flex;gap:4px;max-width:1240px;margin:20px auto 0;overflow-x:auto}
+nav.tabs button{border:0;background:transparent;color:inherit;font:600 17px Fredoka;padding:12px 18px;border-radius:14px 14px 0 0;cursor:pointer;min-height:44px;flex:none}
+nav.tabs button[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:auto}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.bar h2{font-size:26px;margin-right:auto}
+[data-nav="-7"],[data-nav="7"],[data-nav="-1"],[data-nav="1"],[data-mnav]{font-size:22px;min-width:44px;justify-content:center}
+button,.btn{font:600 15px "Nunito Sans";border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #2f6fdb;outline-offset:2px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;min-height:220px}
+.day.today{border:2px solid var(--acc)}
+.day h3{font-size:18px;display:flex;justify-content:space-between;margin-bottom:10px}
+.day h3 small{font:600 13px "Nunito Sans";color:var(--mut)}
+.ev{display:block;width:100%;text-align:left;border:0;border-left:5px solid var(--c);background:var(--bg);border-radius:10px;padding:8px 10px;margin-bottom:8px;min-height:0;flex-direction:column;align-items:flex-start;gap:2px}
+.ev b{display:block;font-size:15px;line-height:1.25}.ev time{font-size:13px;color:var(--mut)}
+.ev .dots{display:flex;gap:3px;margin-top:4px}
+.empty{color:var(--mut);font-size:14px}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.month [data-day]:focus-visible{outline:3px solid #2f6fdb;outline-offset:-3px}
+.month div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:96px;padding:6px;font-size:13px;cursor:pointer}
+.month .dow{min-height:0;font-weight:700;color:var(--mut);cursor:default}
+.month .out{opacity:.4}.month .today .n{background:var(--acc);color:#fff;border-radius:99px;padding:0 7px}
+.month .p{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid var(--c);padding-left:4px;margin-top:3px}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.list li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;flex-wrap:wrap}
+.list li.done .tx{text-decoration:line-through;color:var(--mut)}
+.list .tx{flex:1 1 200px;font-weight:600}
+.list .meta{font-size:13px;color:var(--mut);white-space:nowrap}
+.list li.late .meta{color:var(--acc);font-weight:700}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc)}
+.x{border:0;background:none;color:var(--mut);font-size:20px;padding:4px 10px}
+form.add{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-bottom:16px}
+input,select,textarea{font:16px "Nunito Sans";padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.panel h3{font-size:22px;margin-bottom:8px}.panel p{margin:0 0 12px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0005}
+dialog::backdrop{background:#1d1b2f88}
+dialog form{padding:22px;display:grid;gap:12px}
+label{font-weight:700;font-size:14px;display:grid;gap:4px}
+.days{display:flex;flex-wrap:wrap;gap:6px}.days label{display:flex;align-items:center;gap:4px;font-weight:600}
+.who{display:flex;flex-wrap:wrap;gap:10px}.who label{display:flex;align-items:center;gap:6px;font-weight:600}
+.status{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--mut);margin:-6px 0 16px}
+.status b{color:var(--ink)}.status.err{color:var(--acc)}.status.err b{color:var(--acc)}
+.status button{min-height:36px;padding:5px 12px;font-size:14px}
+.scope{display:flex;flex-wrap:wrap;gap:14px}.scope label{display:flex;gap:6px;align-items:center;font-weight:600}
+.hint{font-size:13px;color:var(--mut);margin:0}
+button[disabled]{opacity:.6;cursor:wait}
+.ev.g{--c:#8a8799}
+.dayv{display:grid;gap:10px}
+.slot{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:start}
+.slot>time{font:600 22px Fredoka;text-align:right;padding-top:10px;white-space:nowrap}
+.slot .ev{padding:12px 16px}.slot .ev b{font-size:18px}
+.slot.past{opacity:.55}.slot.now .ev{box-shadow:0 0 0 2px var(--acc)}
+.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:6px}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:22px}
+.kid{border-radius:22px;padding:18px 20px;background:var(--card);border:3px solid var(--k);position:relative;overflow:hidden}
+.kid h3{font-size:28px;display:flex;align-items:center;gap:10px}
+.stars{font:600 clamp(40px,6vw,56px)/1 Fredoka;color:var(--k);margin:10px 0 2px;display:flex;align-items:center;gap:10px}
+.stars svg{width:.8em;height:.8em;fill:#ffc83d;stroke:#e0a100;stroke-width:1}
+.lvl{font-weight:700;font-size:14px;display:flex;justify-content:space-between}
+.meter{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 10px}.meter i{display:block;height:100%;background:var(--k);border-radius:99px}
+.badges{display:flex;flex-wrap:wrap;gap:6px}.badge{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--bg);border:1px solid var(--line)}
+.badge.off{opacity:.35}
+.chore{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--k);border-radius:14px;padding:10px 14px;flex-wrap:wrap}
+.chore .tx{flex:1 1 160px;font-weight:700}.pts{font:600 15px Fredoka;white-space:nowrap}
+.chore.ok{opacity:.6}.chore.ok .tx{text-decoration:line-through}
+.wait{font-size:13px;font-weight:700;color:#c07a00}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.prize{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px}
+.prize b{font-size:16px}.prize .row button{min-height:36px;padding:5px 10px;font-size:14px}
+details.parent{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 20px}
+details.parent summary{font:600 20px Fredoka;cursor:pointer;min-height:32px}
+details.parent h3{font-size:18px;margin:18px 0 8px}
+.burst{position:absolute;inset:0;pointer-events:none}
+.burst i{position:absolute;left:50%;top:40%;width:10px;height:10px;border-radius:2px;animation:pop 900ms ease-out forwards}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(400deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.burst{display:none}}
+@media(max-width:600px){.slot{grid-template-columns:72px minmax(0,1fr);gap:10px}.slot>time{font-size:16px}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:900px){.week{grid-template-columns:minmax(0,1fr)}.day{min-height:0}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){form.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.add input[name=text]{grid-column:1/-1}.month div{min-height:64px;font-size:11px}.month .p{border-left-width:0;padding:0;width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block;margin-right:2px}.month .p span{display:none}}
+</style>
+</head>
+<body>
+<header class="band" data-own>
+  <div class="top">
+    <div><h1>Family Hub</h1><p class="sub" id="sub">This week at home</p></div>
+    <div class="chips" id="chips" aria-label="Show family members"></div>
+  </div>
+  <nav class="tabs" aria-label="Views">
+    <button data-v="day">Day</button>
+    <button data-v="week">Week</button>
+    <button data-v="month">Month</button>
+    <button data-v="todos">To-dos</button>
+    <button data-v="chores">Chores &amp; rewards</button>
+    <button data-v="gcal">Google Calendar</button>
+    <button data-v="family">Family</button>
+  </nav>
+</header>
+<main class="band" id="view" data-own><p class="empty">Loading…</p></main>
+
+<dialog id="dlg" data-own><form id="evf" method="dialog">
+  <h2 id="dlgT" style="font-size:26px">New activity</h2>
+  <label>Title<input name="title" required maxlength="120"></label>
+  <div class="grid2"><label>Date<input name="date" type="date" required></label><label>Location<input name="loc" maxlength="120"></label></div>
+  <div class="grid2" id="dTimes"><label>Starts<input name="start" type="time"></label><label>Ends<input name="end" type="time"></label></div>
+  <p class="hint" id="dTimeHint" hidden>Change the times of a whole series in Google Calendar.</p>
+  <div id="dRep"><label>Repeats<select name="repeat"><option value="none">Doesn't repeat</option><option value="weekly">Weekly on…</option></select></label>
+  <div class="days" id="dDays" style="margin-top:8px"></div></div>
+  <label>Phone reminder<select name="remind"><option value="">Calendar default</option><option value="0">When it starts</option><option value="10">10 minutes before</option><option value="30">30 minutes before</option><option value="60">1 hour before</option><option value="1440">1 day before</option><option value="none">No reminder</option></select></label>
+  <div class="scope" id="dScope" hidden><label><input type="radio" name="scope" value="one" checked>Only this event</label><label><input type="radio" name="scope" value="all">All events in series</label></div>
+  <div><b style="font-size:14px">Who</b><div class="who" id="dWho"></div></div>
+  <label>Notes<textarea name="notes" rows="2" maxlength="500"></textarea></label>
+  <p class="hint" id="dMsg" role="status"></p>
+  <div class="row"><button class="pri" id="dSave" value="save">Save to Google</button><button type="button" id="dCancel">Cancel</button>
+    <a class="btn" id="dG" target="_blank" rel="noopener">Open in Google</a>
+    <button type="button" id="dDel" style="margin-left:auto;color:var(--acc)">Delete</button></div>
+</form></dialog>
+<dialog id="pinDlg" data-own><form id="pinF" method="dialog"><h2 style="font-size:24px">Parent check</h2><label>Parent PIN<input name="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label><p class="hint" id="pinMsg"></p><div class="row"><button class="pri">Unlock</button><button type="button" id="pinX">Cancel</button></div></form></dialog>
+<div id="toast" role="status" data-own></div>
+
+<script id="app" data-own>
+"use strict";
+{
+/* Snapshot of this page before any rendering: re-published with new state on every save.
+   Only nodes marked data-own (plus meta/title/state) are kept, so anything the host injects is never re-saved. */
+const TEMPLATE=(()=>{const r=document.documentElement.cloneNode(true);
+  r.querySelectorAll('head>*').forEach(n=>{if(!(n.matches('meta,title,#state,[data-own]')))n.remove()});
+  r.querySelectorAll('body>*').forEach(n=>{if(!n.matches('[data-own]'))n.remove()});
+  r.querySelectorAll('dialog[open]').forEach(n=>n.removeAttribute('open'));
+  return'<!DOCTYPE html>\n'+r.outerHTML})();
+const GC='Google Calendar';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='famhub3';
+const safeColor=c=>/^#[0-9a-f]{6}$/i.test(String(c))?c:'#8a8799';
+const arr=v=>Array.isArray(v)?v:[];
+/* Fill in anything an older saved state lacks, and drop malformed rows. */
+function normalize(x){x=x&&typeof x==='object'?x:{};
+  const o={members:arr(x.members).filter(m=>m&&m.id&&m.name).map(m=>({id:String(m.id),name:String(m.name).slice(0,40),color:safeColor(m.color),role:m.role==='kid'?'kid':'parent'})),
+    todos:arr(x.todos).filter(t=>t&&t.id),calId:x.calId?String(x.calId):null,chores:arr(x.chores).filter(c=>c&&c.id),rewards:arr(x.rewards).filter(r=>r&&r.id),
+    log:arr(x.log).filter(l=>l&&l.id),redeemed:arr(x.redeemed).filter(r=>r&&r.id),approve:x.approve!==false,pinH:typeof x.pinH==='string'?x.pinH:'',t:+x.t||0};
+  if(!o.members.length)o.members=[{id:'m1',name:'Me',color:'#ef4b3f',role:'parent'}];return o}
+let S=normalize(JSON.parse($('#state').textContent));
+/* Standalone mode only (no Claude runtime): this device's copy. In Claude the published page is the single source of truth. */
+function loadLocal(){try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(l&&l.t>(S.t||0))S=normalize(l)}catch(_){}}
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],BY=['SU','MO','TU','WE','TH','FR','SA'];
+const TZ=Intl.DateTimeFormat().resolvedOptions().timeZone;
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const uid=()=>{const b=new Uint8Array(6);crypto.getRandomValues(b);return[...b].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const fmtT=d=>`${(d.getHours()%12)||12}:${pad(d.getMinutes())} ${d.getHours()<12?'am':'pm'}`;
+const mem=id=>S.members.find(m=>m.id===id);
+let view='week',cursor=new Date(),hidden=new Set(),editing=null,artifact=null,mcp=null,saveT,toastT,standalone=false;
+let calsReady=false,events=[],cals=[],gState='loading',gMsg='',stored=null,unwatch=null,watchKey='',truncated=false;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)};
+
+/* ---------- Google event normalising ---------- */
+function norm(g){
+  const allDay=!!g.start?.date,s=allDay?parse(g.start.date):new Date(g.start?.dateTime),e=allDay?parse(g.end?.date||g.start.date):new Date(g.end?.dateTime||g.start?.dateTime);
+  const raw=String(g.description||''),html=raw.replace(/<br\s*\/?>|<\/p>|<\/div>/gi,'\n');
+  let desc=/[<&]/.test(html)?(new DOMParser().parseFromString(html,'text/html').body.textContent||''):html;desc=desc.replace(/ /g,' ');
+  const m=desc.match(/^Who:\s*(.+)$/m),names=m?m[1].split(',').map(x=>x.trim().toLowerCase()):[];
+  if(m)desc=desc.replace(m[0],'').trim();
+  return{id:String(g.id),rid:g.recurringEventId?String(g.recurringEventId):'',title:String(g.summary||''),allDay,s,e,desc:raw,
+    loc:String(g.location||''),remind:remindOf(g),notes:desc,link:/^https:\/\//.test(g.htmlLink||'')?g.htmlLink:'',who:S.members.filter(x=>names.includes(x.name.toLowerCase())).map(x=>x.id)}}
+function remindOf(g){const ud=g.useDefaultReminders??g.reminders?.useDefault;if(ud!==false)return'';const o=(g.overrideReminders||g.reminders?.overrides||[]).find(r=>r.method==='popup')||(g.overrideReminders||g.reminders?.overrides||[])[0];return o?String(o.minutes):'none'}
+function remindIn(v){if(v==='')return{useDefaultReminders:true};if(v==='none')return{useDefaultReminders:false};return{useDefaultReminders:false,overrideReminders:[{method:'popup',minutes:+v}]}}
+function on(d){const a=d,b=addD(d,1);return events.filter(e=>e.s<b&&(e.e>a||(+e.e===+e.s&&e.s>=a))&&(!e.who.length||e.who.some(w=>!hidden.has(w)))).sort((x,y)=>(y.allDay-x.allDay)||(x.s-y.s))}
+const dots=w=>w.map(id=>{const m=mem(id);return m?`<span class="dot" title="${esc(m.name)}" style="background:${safeColor(m.color)}"></span>`:''}).join('');
+const evColor=e=>safeColor(mem(e.who[0])?.color);
+const calName=()=>cals.find(c=>c.id===S.calId)?.summary||'your primary calendar';
+
+/* ---------- live watch on the visible range ---------- */
+function range(){if(view==='day'){const d=new Date(cursor.getFullYear(),cursor.getMonth(),cursor.getDate());return[d,addD(d,1)]}if(view==='month'){const f=new Date(cursor.getFullYear(),cursor.getMonth(),1),s=addD(f,-f.getDay());return[s,addD(s,42)]}const s=addD(new Date(cursor.getFullYear(),cursor.getMonth(),cursor.getDate()),-cursor.getDay());return[s,addD(s,7)]}
+function listInput(){const[s,e]=range(),i={startTime:key(s)+'T00:00:00',endTime:key(e)+'T00:00:00',pageSize:250,orderBy:'startTime',timeZone:TZ};if(S.calId)i.calendarId=S.calId;return i}
+function watch(){if(!mcp||!calsReady||!['day','week','month'].includes(view))return;const inp=listInput(),k=JSON.stringify(inp);if(k===watchKey)return;
+  unwatch?.();watchKey=k;gState='loading';events=[];
+  unwatch=mcp.watchTool(GC,'list_events',inp,ev=>{
+    if(ev.type==='data'){const p=ev.result.payload||{};truncated=!!p.nextPageToken;events=arr(p.events).filter(g=>g.status!=='cancelled'&&g.start).map(norm);
+      stored=ev.result.cache?.storedAt||Date.now();gState='ok';gMsg=''}
+    else{const c=ev.error?.code;
+      if(['needs_reauth','server_not_connected','blocked_by_policy','not_in_manifest','selection_required','approval_required','not_granted','capability_disabled'].includes(c))events=[];
+      gState=c==='approval_required'?'approve':'err';gMsg=errText(ev.error)}
+    render()},{cache:{staleTime:60000,gcTime:600000},refetchInterval:120000})}
+function errText(e){const c=e?.code;return{
+  needs_reauth:'Google Calendar needs reconnecting: claude.ai → Settings → Connectors.',
+  server_not_connected:'Add Google Calendar in claude.ai → Settings → Connectors.',
+  selection_required:'Pick which Google Calendar connector to use in the prompt claude.ai shows.',
+  not_in_manifest:'Google Calendar is turned off for this page.',
+  blocked_by_policy:'Your organisation blocks Google Calendar here.',
+  approval_required:'Allow Family Hub to read your Google Calendar.',
+  server_unavailable:'Google Calendar didn’t answer. Showing the last copy.',
+  not_granted:'Open this page in Claude to connect Google Calendar.',capability_disabled:'Open this page in Claude to connect Google Calendar.'
+}[c]||('Google Calendar error: '+(e?.message||c||'unknown'))}
+async function refresh(){try{await mcp?.invalidate(GC,'list_events')}catch(_){};watchKey='';watch()}
+
+function statusBar(){
+  if(!mcp)return`<div class="status err"><b>Calendar not connected.</b> ${standalone?'Google Calendar sync works when Family Hub is opened in Claude. To-dos and chores here are saved on this device only.':'Open Family Hub in Claude with Google Calendar connected to see and add events.'}</div>`;
+  const t=stored?new Date(stored).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'';
+  if(gState==='loading')return`<div class="status">Loading from <b>${esc(calName())}</b>…</div>`;
+  if(gState==='approve')return`<div class="status err"><b>${esc(gMsg)}</b><button data-allow>Allow</button></div>`;
+  if(gState==='err')return`<div class="status err"><b>${esc(gMsg)}</b><button data-refresh>Try again</button></div>`;
+  return`<div class="status"><span>Synced with <b>${esc(calName())}</b>${t?' · updated '+esc(t):''}${truncated?' · showing the first 250 events':''}</span><button data-refresh>Refresh</button></div>`}
+
+/* ---------- views ---------- */
+function chips(){$('#chips').innerHTML=S.members.map(m=>`<button class="chip" data-m="${esc(m.id)}" aria-pressed="${!hidden.has(m.id)}"><span class="dot" style="background:${safeColor(m.color)}"></span>${esc(m.name)}</button>`).join('')}
+const evBtn=(e,d)=>`<button class="ev" style="--c:${evColor(e)}" data-e="${esc(e.id)}"><time>${e.allDay?'All day':fmtT(e.s)+(+e.e>+e.s&&key(e.e)===key(e.s)?' – '+fmtT(e.e):'')}</time><b>${esc(e.title||'(No title)')}</b>${e.loc?`<time>${esc(e.loc)}</time>`:''}<span class="dots">${dots(e.who)}</span></button>`;
+function dayV(){const d=range()[0],ev=on(d),now=new Date(),isT=key(d)===key(now);
+  $('#sub').textContent=isT?'Today':d.toLocaleDateString(undefined,{weekday:'long'});
+  return `<div class="bar"><h2>${esc(d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}))}</h2><button data-nav="-1" aria-label="Previous day">‹</button><button data-nav="0">Today</button><button data-nav="1" aria-label="Next day">›</button><button class="pri" data-new ${mcp?'':'disabled'}>+ Add activity</button></div>${statusBar()}
+  <div class="dayv">${ev.map(e=>{const past=isT&&!e.allDay&&e.e<now,cur=isT&&(e.allDay||(e.s<=now&&e.e>now));return`<div class="slot${past?' past':''}${cur&&!e.allDay?' now':''}"><time>${e.allDay?'All day':fmtT(e.s)}</time><button class="ev" style="--c:${evColor(e)}" data-e="${esc(e.id)}"><b>${esc(e.title||'(No title)')}${cur&&!e.allDay?'<span class="tag">Now</span>':''}</b><time>${e.allDay?'':fmtT(e.s)+' – '+fmtT(e.e)}${e.loc?' · '+esc(e.loc):''}</time>${e.notes?`<time>${esc(e.notes.slice(0,140))}</time>`:''}<span class="dots">${dots(e.who)}</span></button></div>`}).join('')||`<p class="empty">${gState==='loading'?'Loading…':'Nothing planned. A free day!'}</p>`}</div>
+  ${choresToday(key(d))}`}
+function weekV(){const[s]=range(),t=key(new Date());
+  $('#sub').textContent=`Week of ${s.toLocaleDateString(undefined,{month:'long',day:'numeric'})}`;
+  return `<div class="bar"><h2>${esc(s.toLocaleDateString(undefined,{month:'long',year:'numeric'}))}</h2><button data-nav="-7" aria-label="Previous week">‹</button><button data-nav="0">Today</button><button data-nav="7" aria-label="Next week">›</button><button class="pri" data-new ${mcp?'':'disabled'}>+ Add activity</button></div>${statusBar()}
+  <div class="week">${[...Array(7)].map((_,i)=>{const d=addD(s,i),ev=on(d);return`<section class="day${key(d)===t?' today':''}"><h3>${DOW[d.getDay()]}<small>${d.getDate()}</small></h3>${ev.map(e=>evBtn(e,d)).join('')||`<p class="empty">${gState==='loading'?'…':'Free day'}</p>`}</section>`}).join('')}</div>`}
+function monthV(){const f=new Date(cursor.getFullYear(),cursor.getMonth(),1),[s]=range(),t=key(new Date());
+  $('#sub').textContent=f.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  let c=DOW.map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<42;i++){const d=addD(s,i),ev=on(d);c+=`<div data-day="${key(d)}" tabindex="0" role="button" aria-label="${esc(d.toDateString())}${ev.length?', '+ev.length+' events':''}" class="${d.getMonth()!==f.getMonth()?'out':''}${key(d)===t?' today':''}"><span class="n">${d.getDate()}</span>${ev.slice(0,3).map(e=>`<span class="p" style="--c:${evColor(e)}"><span>${esc(e.title||'(No title)')}</span></span>`).join('')}${ev.length>3?`<span class="empty">+${ev.length-3}</span>`:''}</div>`}
+  return `<div class="bar"><h2>${esc(f.toLocaleDateString(undefined,{month:'long',year:'numeric'}))}</h2><button data-mnav="-1" aria-label="Previous month">‹</button><button data-nav="0">Today</button><button data-mnav="1" aria-label="Next month">›</button><button class="pri" data-new ${mcp?'':'disabled'}>+ Add activity</button></div>${statusBar()}<div class="month">${c}</div>`}
+function todosV(){
+  $('#sub').textContent=`${S.todos.filter(t=>!t.done).length} things to do`;
+  const t=key(new Date()),L=[...S.todos].filter(x=>!x.who||!hidden.has(x.who)).sort((a,b)=>a.done-b.done||(a.due||'9').localeCompare(b.due||'9'));
+  return `<div class="bar"><h2>Things to do</h2><button data-clear>Clear done</button></div>
+  <form class="add" id="tf"><input name="text" placeholder="Add a to-do…" required maxlength="160" aria-label="To-do"><select name="who" aria-label="Assigned to"><option value="">Anyone</option>${S.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select><input name="due" type="date" aria-label="Due date"><button class="pri">Add</button></form>
+  <ul class="list">${L.map(x=>{const m=mem(x.who);return`<li class="${x.done?'done':''}${!x.done&&x.due&&x.due<t?' late':''}"><input type="checkbox" data-t="${esc(x.id)}" ${x.done?'checked':''} aria-label="Done"><span class="tx">${esc(x.text)}</span>${m?`<span class="meta"><span class="dot" style="background:${safeColor(m.color)}"></span> ${esc(m.name)}</span>`:''}<span class="meta">${x.due?(x.due<t&&!x.done?'Overdue · ':'Due ')+parse(x.due).toLocaleDateString(undefined,{month:'short',day:'numeric'}):''}</span>${x.due&&!x.done&&!x.cal&&mcp?`<button data-tcal="${esc(x.id)}" title="Add as an all-day event">To calendar</button>`:''}<button class="x" data-tdel="${esc(x.id)}" aria-label="Delete">×</button></li>`}).join('')||'<li class="empty">Nothing to do. Enjoy it.</li>'}</ul>`}
+function gcalV(){
+  $('#sub').textContent='Synced with Google Calendar';
+  if(!mcp)return statusBar();
+  return `<div class="grid2"><div class="panel"><h3>Family calendar</h3><p>Activities you add here are saved to this Google calendar, and anything added there shows up here.</p>
+   <label>Calendar<select id="calSel">${cals.length?'':'<option>Loading calendars…</option>'}${cals.filter(c=>!/holiday|#contacts|#weather/i.test(c.id)).map(c=>`<option value="${esc(c.id)}" ${c.id===S.calId?'selected':''}>${esc(c.summary||c.id)}</option>`).join('')}</select></label>
+   <p class="note">Shared with others in Google Calendar? Everyone sees the same events.</p></div>
+   <div class="panel"><h3>On iPhone or Mac</h3><p>Add your Google account to Apple Calendar and the same events appear there.</p>
+   <p class="note"><b>iPhone:</b> Settings → Apps → Calendar → Calendar Accounts → Add Account → Google.<br><b>Mac:</b> Calendar → Settings → Accounts → + → Google.<br>Then turn on the “${esc(calName())}” calendar.</p>
+   <a class="btn" href="https://calendar.google.com/" target="_blank" rel="noopener">Open Google Calendar</a></div></div>`}
+function familyV(){
+  $('#sub').textContent=`${S.members.length} people`;
+  return `<div class="bar"><h2>Family members</h2></div><p class="hint" style="margin-bottom:14px">People are tagged in Google event descriptions as “Who: Name, Name”, so tags survive edits made in Google too.</p>
+  <form class="add" id="mf" style="grid-template-columns:minmax(0,1fr) 90px auto"><input name="name" placeholder="Name" required maxlength="40" aria-label="Name"><input name="color" type="color" value="#f2994a" aria-label="Colour"><button class="pri">Add</button></form>
+  <ul class="list">${S.members.map(m=>`<li><span class="dot" style="background:${safeColor(m.color)};width:20px;height:20px"></span><span class="tx">${esc(m.name)}</span><select data-role="${esc(m.id)}" aria-label="Role" style="width:auto"><option value="parent" ${m.role!=='kid'?'selected':''}>Parent</option><option value="kid" ${m.role==='kid'?'selected':''}>Kid (earns stars)</option></select><span class="meta">${S.todos.filter(t=>t.who===m.id&&!t.done).length} to-dos</span><button class="x" data-mdel="${esc(m.id)}" aria-label="Remove">×</button></li>`).join('')}</ul>`}
+/* ---------- chores, stars & rewards ---------- */
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
+let unlocked=false,pinRes=null,parentOpen=false;
+$('#view').addEventListener('toggle',e=>{if(e.target.matches?.('details.parent'))parentOpen=e.target.open},true);
+const kids=()=>S.members.filter(m=>m.role==='kid');
+const todayK=()=>key(new Date());
+const dueOn=(c,k)=>c.freq==='daily'||(c.freq==='weekly'&&(c.days||[]).includes(parse(k).getDay()))||(c.freq==='once'&&(!S.log.some(l=>l.chore===c.id)||S.log.some(l=>l.chore===c.id&&l.date===k)));
+const entry=(c,k)=>S.log.find(l=>l.chore===c.id&&(c.freq==='once'||l.date===k));
+const earned=id=>S.log.filter(l=>l.who===id&&l.status==='ok').reduce((a,l)=>a+l.pts,0);
+const bal=id=>earned(id)-S.redeemed.filter(r=>r.who===id).reduce((a,r)=>a+r.cost,0);
+function streak(id){const ds=new Set(S.log.filter(l=>l.who===id&&l.status==='ok'&&l.chore).map(l=>l.date));let d=new Date(),n=0;if(!ds.has(key(d)))d=addD(d,-1);while(ds.has(key(d))){n++;d=addD(d,-1)}return n}
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('famhub:'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+/* Resolves true when no PIN is set, the PIN was entered this session, or the parent enters it now. */
+function gate(){if(!S.pinH||unlocked)return Promise.resolve(true);const d=$('#pinDlg');$('#pinMsg').textContent='';d.querySelector('input').value='';
+  pinRes?.(false);d.showModal();return new Promise(r=>{pinRes=r})}
+const endPin=ok=>{const r=pinRes;pinRes=null;r?.(ok)};
+$('#pinF').addEventListener('submit',async e=>{e.preventDefault();if(await sha(e.target.elements.pin.value)===S.pinH){unlocked=true;$('#pinDlg').close();endPin(true)}else $('#pinMsg').textContent='That PIN doesn’t match.'});
+$('#pinX').addEventListener('click',()=>$('#pinDlg').close());
+$('#pinDlg').addEventListener('close',()=>endPin(false));
+function burst(id){const c=document.querySelector(`.kid[data-k="${CSS.escape(id)}"]`);if(!c)return;const b=document.createElement('div');b.className='burst';
+  b.innerHTML=[...Array(18)].map((_,i)=>`<i style="background:${['#ffc83d','#ef4b3f','#2f6fdb','#1f9d6b','#9b51e0'][i%5]};--x:${Math.round(Math.cos(i/18*6.28)*(90+i*4))}px;--y:${Math.round(Math.sin(i/18*6.28)*(70+i*3))}px"></i>`).join('');c.appendChild(b);setTimeout(()=>b.remove(),1000)}
+function choreRow(c,k){const m=mem(c.who);if(!m)return'';const en=entry(c,k),future=k>todayK();
+  let act;if(!en)act=future?'<span class="meta">Not yet</span>':`<button class="pri" data-cdone="${esc(c.id)}" data-date="${esc(k)}">Done!</button>`;
+  else if(en.status==='pending')act=`<span class="wait">Waiting for a parent</span><button data-capp="${esc(en.id)}">Approve</button><button data-crej="${esc(en.id)}">Not yet</button>`;
+  else act=`<span class="pts">+${en.pts} stars</span><button class="x" data-crej="${esc(en.id)}" aria-label="Undo">↺</button>`;
+  return`<div class="chore${en?.status==='ok'?' ok':''}" style="--k:${safeColor(m.color)}"><span class="tx">${esc(c.text)}</span><span class="meta">${esc(m.name)}</span><span class="pts">${c.pts} ★</span>${act}</div>`}
+function choresToday(k){const L=S.chores.filter(c=>dueOn(c,k)&&mem(c.who)&&!hidden.has(c.who));if(!L.length)return'';
+  return`<h2 style="font-size:24px;margin:28px 0 12px">Chores</h2><div class="dayv">${L.map(c=>choreRow(c,k)).join('')}</div>`}
+function kidCard(m){const e=Math.max(0,earned(m.id)),b=bal(m.id),st=streak(m.id),lv=Math.floor(e/50)+1,pr=e%50;
+  const bd=[['First chore',e>0],['3-day streak',st>=3],['7-day streak',st>=7],['50 stars',e>=50],['100 stars',e>=100],['First reward',S.redeemed.some(r=>r.who===m.id)]];
+  return`<div class="kid" data-k="${esc(m.id)}" style="--k:${safeColor(m.color)}"><h3>${esc(m.name)}</h3><div class="stars">${STAR}${b}</div><p class="hint" style="margin-bottom:10px">stars to spend${st?` · ${st}-day streak`:''}</p>
+  <div class="lvl"><span>Level ${lv}</span><span>${pr}/50 to level ${lv+1}</span></div><div class="meter"><i style="width:${pr*2}%"></i></div>
+  <div class="badges">${bd.map(([t,on])=>`<span class="badge${on?'':' off'}">${t}</span>`).join('')}</div></div>`}
+function choresV(){const K=kids(),k=todayK();$('#sub').textContent='Do chores, earn stars, get rewards';
+  if(!K.length)return`<p class="empty">Mark someone as a kid in the Family tab to start.</p>`;
+  const today=S.chores.filter(c=>dueOn(c,k)&&mem(c.who));
+  const hist=[...S.log.filter(l=>l.status==='ok').map(l=>({d:l.date,t:l.ts||0,txt:`${mem(l.who)?.name||'?'} ${l.pts>=0?'earned':'lost'} ${Math.abs(l.pts)} for “${l.text}”`})),...S.redeemed.map(r=>({d:r.date,t:r.ts||0,txt:`${mem(r.who)?.name||'?'} spent ${r.cost} on “${r.text}”`}))].sort((a,b)=>b.t-a.t).slice(0,8);
+  const kidOpts=K.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+  return`<div class="kids">${K.map(kidCard).join('')}</div>
+  <div class="bar"><h2>Today’s chores</h2></div><div class="dayv">${today.map(c=>choreRow(c,k)).join('')||'<p class="empty">No chores today.</p>'}</div>
+  <div class="bar" style="margin-top:28px"><h2>Reward shop</h2></div>
+  <div class="shop">${S.rewards.map(r=>`<div class="prize"><b>${esc(r.text)}</b><span class="pts">${r.cost} ★</span><div class="row">${K.map(m=>`<button data-redeem="${esc(r.id)}" data-kid="${esc(m.id)}" ${bal(m.id)<r.cost?'disabled':''}>${esc(m.name)}</button>`).join('')}</div></div>`).join('')}</div>
+  ${hist.length?`<h3 style="font-size:20px;margin:24px 0 8px">Recently</h3><ul class="list">${hist.map(h=>`<li><span class="tx" style="font-weight:600">${esc(h.txt)}</span><span class="meta">${esc(parse(h.d).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</span></li>`).join('')}</ul>`:''}
+  <details class="parent" ${parentOpen?'open':''}><summary>Parent controls</summary>
+   <h3>Add a chore</h3><form class="add" id="cf" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) 80px minmax(0,1fr) auto"><input name="text" placeholder="Chore" required maxlength="80" aria-label="Chore"><select name="who" aria-label="Kid">${kidOpts}</select><input name="pts" type="number" min="1" max="50" value="3" aria-label="Stars"><select name="cfreq" aria-label="How often"><option value="daily">Every day</option><option value="weekly">Weekly on…</option><option value="once">Just once</option></select><button class="pri">Add</button><div class="days" hidden style="grid-column:1/-1">${DOW.map((d,i)=>`<label><input type="checkbox" name="cday" value="${i}">${d}</label>`).join('')}</div></form>
+   <ul class="list">${S.chores.map(c=>`<li><span class="dot" style="background:${safeColor(mem(c.who)?.color)}"></span><span class="tx">${esc(c.text)}</span><span class="meta">${esc(mem(c.who)?.name||'?')} · ${c.pts} ★ · ${c.freq==='weekly'?(c.days||[]).map(i=>DOW[i]).join(', '):c.freq==='daily'?'daily':'once'}</span><button class="x" data-cdel="${esc(c.id)}" aria-label="Remove chore">×</button></li>`).join('')}</ul>
+   <h3>Rewards</h3><form class="add" id="rf" style="grid-template-columns:minmax(0,3fr) 100px auto"><input name="text" placeholder="Reward" required maxlength="80" aria-label="Reward"><input name="cost" type="number" min="1" max="999" value="20" aria-label="Cost in stars"><button class="pri">Add</button></form>
+   <ul class="list">${S.rewards.map(r=>`<li><span class="tx">${esc(r.text)}</span><span class="meta">${r.cost} ★</span><button class="x" data-rdel="${esc(r.id)}" aria-label="Remove reward">×</button></li>`).join('')}</ul>
+   <h3>Bonus stars</h3><form class="add" id="bf" style="grid-template-columns:minmax(0,1fr) 80px minmax(0,2fr) auto"><select name="who" aria-label="Kid">${kidOpts}</select><input name="pts" type="number" min="-50" max="50" value="5" aria-label="Stars"><input name="text" placeholder="Why? e.g. Helped grandma" required maxlength="80" aria-label="Reason"><button class="pri">Give</button></form>
+   <h3>Settings</h3><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="appr" ${S.approve?'checked':''}>Chores need a parent’s OK before stars count</label>
+   <form class="add" id="pf" style="grid-template-columns:minmax(0,1fr) auto;margin-top:12px"><input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" placeholder="${S.pinH?'New PIN, or leave blank to remove':'Set a 4–8 digit parent PIN'}" aria-label="Parent PIN"><button>Save PIN</button></form>
+   <p class="hint">The PIN keeps little fingers off approvals; it isn’t real security.</p>
+  </details>`}
+function choreClick(d,t){
+  if(d.cdone){const c=S.chores.find(x=>x.id===d.cdone);if(!c||!mem(c.who)||entry(c,d.date))return true;const ok=!S.approve;S.log.push({id:uid(),chore:c.id,who:c.who,date:d.date,pts:c.pts,text:c.text,status:ok?'ok':'pending',ts:Date.now()});save();
+    if(ok){burst(c.who);toast(`${mem(c.who).name} earned ${c.pts} stars!`)}else toast('Nice! Waiting for a parent to check');return true}
+  const act=(fn)=>{gate().then(okk=>{if(okk)fn()});return true};
+  if(d.capp)return act(()=>{const l=S.log.find(x=>x.id===d.capp);if(!l)return;l.status='ok';save();burst(l.who);toast(`${mem(l.who)?.name} earned ${l.pts} stars!`)});
+  if(d.crej)return act(()=>{S.log=S.log.filter(x=>x.id!==d.crej);save()});
+  if(d.redeem)return act(()=>{const r=S.rewards.find(x=>x.id===d.redeem),m=mem(d.kid);if(!r||!m||bal(m.id)<r.cost)return;S.redeemed.push({id:uid(),who:m.id,text:r.text,cost:r.cost,date:todayK(),ts:Date.now()});save();burst(m.id);toast(`${m.name} unlocked: ${r.text}`)});
+  if(d.cdel)return act(()=>{S.chores=S.chores.filter(x=>x.id!==d.cdel);save()});
+  if(d.rdel)return act(()=>{S.rewards=S.rewards.filter(x=>x.id!==d.rdel);save()});
+  return false}
+function choreSubmit(fm,v){if(!['cf','rf','bf','pf'].includes(fm.id))return;gate().then(ok=>{if(!ok)return;
+  if(fm.id==='cf'){const fr=v('cfreq');if(!mem(v('who')))return toast('Pick a kid');if(fr==='weekly'&&!fm.querySelector('[name=cday]:checked'))return toast('Pick at least one day');S.chores.push({id:uid(),text:v('text'),who:v('who'),pts:Math.max(1,Math.min(50,+v('pts')||1)),freq:fr,days:fr==='weekly'?[...fm.querySelectorAll('[name=cday]:checked')].map(x=>+x.value):[]});save();toast('Chore added')}
+  if(fm.id==='rf'){S.rewards.push({id:uid(),text:v('text'),cost:Math.max(1,+v('cost')||1)});save();toast('Reward added')}
+  if(fm.id==='bf'){if(!mem(v('who')))return;const p=Math.max(-50,Math.min(50,+v('pts')||0));if(!p)return;S.log.push({id:uid(),chore:null,who:v('who'),date:todayK(),pts:p,text:v('text'),status:'ok',ts:Date.now()});save();if(p>0)burst(v('who'));toast(`${mem(v('who'))?.name} ${p>0?'got':'lost'} ${Math.abs(p)} stars`)}
+  if(fm.id==='pf'){const p=v('pin');if(p&&!/^\d{4,8}$/.test(p))return toast('Use 4–8 digits');(p?sha(p):Promise.resolve('')).then(hh=>{S.pinH=hh;unlocked=true;save();toast(p?'PIN saved':'PIN removed')})}})}
+function render(){chips();$('#view').innerHTML={day:dayV,chores:choresV,week:weekV,month:monthV,todos:todosV,gcal:gcalV,family:familyV}[view]();
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));watch()}
+
+/* Persist S. Inside Claude: re-publish the page with S embedded (all open views reload to it).
+   Standalone: this browser's localStorage. Rapid edits are batched into one save. */
+function save(){S.t=Date.now();render();
+  if(!artifact){try{localStorage.setItem(LS,JSON.stringify(S))}catch(_){toast('Couldn’t save on this device')}return}
+  clearTimeout(saveT);saveT=setTimeout(async()=>{
+    const json=JSON.stringify(S).replace(/</g,'\\u003c');
+    const html=TEMPLATE.replace(/(<script type="application\/json" id="state">)[\s\S]*?(<\/script>)/,(_,a,b)=>a+json+b);
+    try{await artifact.publish(html)}catch(e){const c=e?.code;
+      toast(c==='conflict'?'Someone else saved at the same time; your last change wasn’t kept.':c==='not_writer'||c==='not_granted'?'You can view this hub but not change it. Ask the owner to make you an editor.':'Couldn’t save. Check your connection and try again.')}},800)}
+
+/* ---------- Google writes ---------- */
+const call=(tool,input)=>mcp.callTool(GC,tool,S.calId?{calendarId:S.calId,...input}:input).then(r=>r.payload);
+function writeErr(e){const c=e?.code;if(c==='server_unavailable'||c==='upstream_error')return'Google may or may not have saved this. Refresh to check before trying again.';if(c==='tool_error')return'Google refused: '+String(e.message||'').slice(0,160);return errText(e)}
+const descOf=(who,notes)=>{const n=who.map(w=>mem(w)?.name).filter(Boolean);return[n.length?'Who: '+n.join(', '):'',notes].filter(Boolean).join('\n\n')};
+const dlg=$('#dlg'),f=$('#evf');
+function openEv(e,date){editing=e||null;$('#dlgT').textContent=e?'Edit activity':'New activity';$('#dMsg').textContent='';
+  f.elements.title.value=e?.title||'';f.elements.date.value=e?key(e.s):(date||key(new Date()));f.elements.loc.value=e?.loc||'';f.elements.notes.value=e?.notes||'';
+  f.elements.start.value=e&&!e.allDay?hm(e.s):'';f.elements.end.value=e&&!e.allDay?hm(e.e):'';f.elements.repeat.value='none';f.elements.remind.value=e?e.remind:'';
+  $('#dDays').innerHTML=DOW.map((d,i)=>`<label><input type="checkbox" name="day" value="${i}">${d}</label>`).join('');$('#dDays').hidden=true;
+  $('#dWho').innerHTML=S.members.map(m=>`<label><input type="checkbox" name="who" value="${esc(m.id)}" ${e?.who.includes(m.id)?'checked':''}><span class="dot" style="background:${safeColor(m.color)}"></span>${esc(m.name)}</label>`).join('');
+  $('#dRep').hidden=!!e;$('#dScope').hidden=!e?.rid;f.elements.scope[0].checked=true;scopeUI();
+  $('#dDel').hidden=!e;$('#dDel').textContent='Delete';$('#dG').hidden=!e?.link;if(e?.link)$('#dG').href=e.link;
+  dlg.showModal()}
+function scopeUI(){const all=!!editing?.rid&&f.elements.scope.value==='all';$('#dTimes').hidden=all;$('#dTimeHint').hidden=!all;f.elements.date.disabled=all}
+$('#dScope').addEventListener('change',()=>{scopeUI();$('#dDel').textContent='Delete'});
+f.elements.repeat.addEventListener('change',()=>{$('#dDays').hidden=f.elements.repeat.value!=='weekly';if(f.elements.repeat.value==='weekly'&&f.elements.date.value){const b=f.querySelector(`[name=day][value="${parse(f.elements.date.value).getDay()}"]`);if(b)b.checked=true}});
+const busy=(b,on,t)=>{b.disabled=on;if(t)b.textContent=t};
+f.addEventListener('submit',async ev=>{ev.preventDefault();const g=n=>f.elements[n].value.trim(),btn=$('#dSave');
+  const title=g('title'),date=g('date'),st=g('start'),en=g('end'),who=[...f.querySelectorAll('[name=who]:checked')].map(x=>x.value);
+  if(!title||!date)return;const allDay=!st;
+  /* Keep a multi-day event's length when editing; default a timed event to one hour (capped at 23:59). */
+  const span=editing?Math.max(0,Math.round((parse(key(editing.e))-parse(key(editing.s)))/864e5)-(editing.allDay?1:0)):0;
+  const endDate=key(addD(parse(date),span));
+  const toMin=t=>+t.slice(0,2)*60+ +t.slice(3),fromMin=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
+  const endT=en&&(span>0||toMin(en)>toMin(st))?en:fromMin(Math.min(toMin(st)+60,23*60+59));
+  const times=allDay?{allDay:true,startTime:date+'T00:00:00',endTime:key(addD(parse(endDate),1))+'T00:00:00'}
+    :{startTime:`${date}T${st}:00`,endTime:`${endDate}T${endT}:00`,timeZone:TZ};
+  const rem=f.elements.remind.value,desc=descOf(who,g('notes')),base={summary:title};
+  if(!editing||g('loc')!==editing.loc)base.location=g('loc');
+  if(!editing||desc!==descOf(editing.who,editing.notes))base.description=desc;
+  if(!editing||rem!==editing.remind)Object.assign(base,remindIn(rem));
+  busy(btn,true,'Saving…');$('#dMsg').textContent='';
+  try{if(!editing){const days=[...f.querySelectorAll('[name=day]:checked')].map(x=>+x.value);
+      const inp={...base,...times};if(g('repeat')==='weekly')inp.recurrenceData=[`RRULE:FREQ=WEEKLY;BYDAY=${(days.length?days:[parse(date).getDay()]).map(i=>BY[i]).join(',')}`];
+      await call('create_event',inp)}
+    else if(editing.rid&&f.elements.scope.value==='all')await call('update_event',{eventId:editing.rid,...base});
+    else await call('update_event',{eventId:editing.id,...base,...times});
+    dlg.close();toast('Saved to Google Calendar');refresh()}
+  catch(e){$('#dMsg').textContent=writeErr(e)}finally{busy(btn,false,'Save to Google')}});
+$('#dCancel').addEventListener('click',()=>dlg.close());
+$('#dDel').addEventListener('click',async()=>{const b=$('#dDel');if(b.textContent==='Delete'){b.textContent=editing.rid&&f.elements.scope.value==='all'?'Confirm: delete whole series':'Confirm delete';return}
+  busy(b,true,'Deleting…');try{await call('delete_event',{eventId:editing.rid&&f.elements.scope.value==='all'?editing.rid:editing.id});dlg.close();toast('Deleted from Google Calendar');refresh()}
+  catch(e){$('#dMsg').textContent=writeErr(e)}finally{busy(b,false,'Delete')}});
+
+/* ---------- interactions ---------- */
+document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;location.hash=view;render()}});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const id=b.dataset.m;hidden.has(id)?hidden.delete(id):hidden.add(id);render()});
+$('#view').addEventListener('click',async e=>{const t=e.target.closest('button,[data-day]');if(!t||t.disabled)return;const d=t.dataset;
+  if(d.nav!==undefined){cursor=d.nav==='0'?new Date():addD(cursor,+d.nav);render()}
+  else if(d.mnav){cursor=new Date(cursor.getFullYear(),cursor.getMonth()+ +d.mnav,1);render()}
+  else if(d.new!==undefined)openEv(null,key(cursor)>=key(new Date())?key(cursor):null);
+  else if(d.e)openEv(events.find(x=>x.id===d.e));
+  else if(d.day){cursor=parse(d.day);view='day';location.hash='day';render()}
+  else if(choreClick(d,t))return;
+  else if(d.refresh!==undefined)refresh();
+  else if(d.allow!==undefined){busy(t,true,'Asking…');try{await mcp.callTool(GC,'list_events',listInput());refresh()}catch(err){gMsg=errText(err);render()}}
+  else if(d.tdel){S.todos=S.todos.filter(x=>x.id!==d.tdel);save()}
+  else if(d.clear!==undefined){S.todos=S.todos.filter(x=>!x.done);save()}
+  else if(d.tcal){const x=S.todos.find(y=>y.id===d.tcal);if(!x||x.cal)return;busy(t,true,'Adding…');
+    try{await call('create_event',{summary:'To do: '+x.text,allDay:true,startTime:x.due+'T00:00:00',endTime:key(addD(parse(x.due),1))+'T00:00:00',description:descOf(x.who?[x.who]:[],'From Family Hub to-dos')});x.cal=true;save();toast('Added to Google Calendar')}
+    catch(err){toast(writeErr(err));busy(t,false,'To calendar')}}
+  else if(d.mdel){if(S.members.length<2)return toast('Keep at least one person');gate().then(ok=>{if(!ok)return;S.members=S.members.filter(m=>m.id!==d.mdel);S.chores=S.chores.filter(c=>c.who!==d.mdel);S.todos.forEach(x=>{if(x.who===d.mdel)x.who=''});save()})}});
+$('#view').addEventListener('keydown',e=>{const c=e.target.closest?.('[data-day]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.click()}});
+$('#view').addEventListener('change',e=>{const id=e.target.dataset.t;if(id){const x=S.todos.find(t=>t.id===id);if(x){x.done=e.target.checked;save()}}
+  if(e.target.dataset.role){const m=mem(e.target.dataset.role),val=e.target.value;gate().then(ok=>{if(ok&&m){m.role=val;save()}else render()})}
+  if(e.target.name==='cfreq'){const w=e.target.form.querySelector('.days');if(w)w.hidden=e.target.value!=='weekly'}
+  if(e.target.id==='appr'){gate().then(ok=>{if(ok){S.approve=e.target.checked;save()}else render()})}
+  if(e.target.id==='calSel'){S.calId=e.target.value;watchKey='';save();toast('Now syncing with '+calName())}});
+$('#view').addEventListener('submit',e=>{e.preventDefault();const fm=e.target,v=n=>fm.elements[n].value.trim();
+  if(fm.id==='tf'){S.todos.push({id:uid(),text:v('text'),who:v('who'),due:v('due'),done:false});save();$('#tf [name=text]').focus()}
+  if(fm.id==='mf'){if(S.members.some(m=>m.name.toLowerCase()===v('name').toLowerCase()))return toast('That name is already in the family');S.members.push({id:uid(),name:v('name'),color:v('color'),role:'parent'});save()}
+  choreSubmit(fm,v);});
+
+const h=location.hash.slice(1);if(['day','week','month','todos','chores','gcal','family'].includes(h))view=h;
+render();
+const use=window.claude?.use;
+if(use){use('artifact').then(a=>{artifact=a;if(!a){standalone=true;loadLocal();render()}}).catch(()=>{standalone=true;loadLocal();render()});
+  /* Resolve which calendar to show before the first read, so the primary calendar never flashes up. */
+  use('mcp').then(async m=>{mcp=m;if(!m){gState='err';render();return}render();
+    try{const p=(await m.callTool(GC,'list_calendars',{},{cache:{staleTime:600000,gcTime:3600000}})).payload;cals=arr(p?.calendars);
+      if(!S.calId){const fam=cals.find(c=>/family/i.test(c.summary||''));if(fam)S.calId=String(fam.id)}}catch(_){/* the watch below reports connector errors */}
+    calsReady=true;render()
+  }).catch(()=>{gState='err';render()})}
+else{standalone=true;gState='err';loadLocal();render()}
+}
+</script>
+</body>
+</html>
