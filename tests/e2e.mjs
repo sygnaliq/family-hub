@@ -162,6 +162,41 @@ await test('claude: saving republishes page with new state', async p => {
   assert.ok(!html.includes('window.__pub'), 'no injected scripts');
 }, { claude: true });
 
+// Installable app: serve the folder over http, check manifest + service worker, then reload offline.
+{
+  const http = await import('node:http'); const fs = await import('node:fs');
+  const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+  const server = http.createServer((req, res) => {
+    const f = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/\/$/, '/index.html'));
+    if (!f.startsWith(root) || !fs.existsSync(f)) { res.writeHead(404).end(); return; }
+    res.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }).end(fs.readFileSync(f));
+  }).listen(0);
+  const base = `http://localhost:${server.address().port}/`;
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  const page = await ctx.newPage();
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  try {
+    await page.goto(base);
+    const man = await page.evaluate(async () => (await fetch(document.querySelector('link[rel=manifest]').href)).json());
+    assert.equal(man.display, 'standalone');
+    for (const i of man.icons) assert.equal((await page.request.get(new URL(i.src, base).href)).status(), 200, i.src);
+    assert.equal((await page.request.get(base + 'icons/apple-touch-icon.png')).status(), 200);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload(); // now controlled by the service worker
+    await page.locator('.week .day').first().waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll on phone');
+    await ctx.setOffline(true);
+    await page.reload();
+    await page.locator('.week .day').first().waitFor();
+    assert.equal(await page.locator('#chips .chip').count(), 4);
+    assert.deepEqual(errors, [], 'page errors');
+    console.log('✓ app: installable manifest, phone layout, opens offline');
+  } catch (e) { failed++; console.log('✗ app: installable manifest, phone layout, opens offline', '\n ', e.message); }
+  await ctx.close(); server.close();
+}
+
 await browser.close();
 console.log(failed ? `\n${failed} failed` : '\nAll passed');
 process.exit(failed ? 1 : 0);
