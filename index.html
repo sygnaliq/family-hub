@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Family Hub" data-own>
 <link rel="preconnect" href="https://fonts.googleapis.com" data-own>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet" data-own>
-<script type="application/json" id="state">{"members":[{"id":"m1","name":"Mom","color":"#ef4b3f","role":"parent"},{"id":"m2","name":"Dad","color":"#2f6fdb","role":"parent"},{"id":"m3","name":"Ivaan","color":"#1f9d6b","role":"kid"},{"id":"m4","name":"Inara","color":"#9b51e0","role":"kid"}],"todos":[{"id":"t1","text":"Sign field trip form","who":"m2","due":"2026-12-08","done":false},{"id":"t2","text":"Buy concert outfit for Ivaan","who":"m1","due":"2026-12-14","done":false},{"id":"t3","text":"Clean hamster cage","who":"m4","due":"2026-12-07","done":false},{"id":"t4","text":"Book holiday flights","who":"m2","due":"","done":true}],"calId":null,"chores":[{"id":"c1","text":"Make your bed","who":"m3","pts":2,"freq":"daily","days":[]},{"id":"c2","text":"Make your bed","who":"m4","pts":2,"freq":"daily","days":[]},{"id":"c3","text":"Feed the hamster","who":"m4","pts":3,"freq":"daily","days":[]},{"id":"c4","text":"Set the dinner table","who":"m3","pts":3,"freq":"daily","days":[]},{"id":"c5","text":"Tidy your room","who":"m3","pts":5,"freq":"weekly","days":[6]},{"id":"c6","text":"Tidy your room","who":"m4","pts":5,"freq":"weekly","days":[6]},{"id":"c7","text":"20 minutes of reading","who":"m4","pts":4,"freq":"daily","days":[]}],"rewards":[{"id":"r1","text":"30 min extra screen time","cost":15},{"id":"r2","text":"Pick Friday's movie","cost":20},{"id":"r3","text":"Stay up 30 min late","cost":25},{"id":"r4","text":"Ice cream outing","cost":40},{"id":"r5","text":"New book or small toy","cost":75}],"log":[],"redeemed":[],"approve":true,"pin":"","t":1796524217622}</script>
+<script type="application/json" id="state">{"members":[{"id":"m1","name":"Mom","color":"#ef4b3f","role":"parent"},{"id":"m2","name":"Dad","color":"#2f6fdb","role":"parent"},{"id":"m3","name":"Ivaan","color":"#1f9d6b","role":"kid"},{"id":"m4","name":"Inara","color":"#9b51e0","role":"kid"}],"todos":[{"id":"t1","text":"Sign field trip form","who":"m2","due":"2026-12-08","done":false},{"id":"t2","text":"Buy concert outfit for Ivaan","who":"m1","due":"2026-12-14","done":false},{"id":"t3","text":"Clean hamster cage","who":"m4","due":"2026-12-07","done":false},{"id":"t4","text":"Book holiday flights","who":"m2","due":"","done":true}],"calId":null,"chores":[{"id":"c1","text":"Make your bed","who":"m3","pts":2,"freq":"daily","days":[]},{"id":"c2","text":"Make your bed","who":"m4","pts":2,"freq":"daily","days":[]},{"id":"c3","text":"Feed the hamster","who":"m4","pts":3,"freq":"daily","days":[]},{"id":"c4","text":"Set the dinner table","who":"m3","pts":3,"freq":"daily","days":[]},{"id":"c5","text":"Tidy your room","who":"m3","pts":5,"freq":"weekly","days":[6]},{"id":"c6","text":"Tidy your room","who":"m4","pts":5,"freq":"weekly","days":[6]},{"id":"c7","text":"20 minutes of reading","who":"m4","pts":4,"freq":"daily","days":[]}],"rewards":[{"id":"r1","text":"30 min extra screen time","cost":15},{"id":"r2","text":"Pick Friday's movie","cost":20},{"id":"r3","text":"Stay up 30 min late","cost":25},{"id":"r4","text":"Ice cream outing","cost":40},{"id":"r5","text":"New book or small toy","cost":75}],"log":[],"redeemed":[],"approve":true,"pin":"","fun":{"countdowns":[{"id":"cd1","text":"Ivaan’s concert","date":"2026-12-14","emoji":"🎵"}],"stickers":[],"best":{}},"t":1796524217622}</script>
 <style data-own>
 /* VOICE: warm, busy-household, friendly but tidy
    IDEA: the family wall planner on the fridge, live from Google Calendar
@@ -120,6 +120,26 @@ details.parent h3{font-size:18px;margin:18px 0 8px}
 @keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(400deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.burst{display:none}}
 @media(max-width:600px){.slot{grid-template-columns:72px minmax(0,1fr);gap:10px}.slot>time{font-size:16px}}
+.buddy{font-size:.9em}
+.fun{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:16px}
+.fun .panel h3 small{font:600 14px "Nunito Sans";color:var(--mut);margin-left:6px}
+.buddyp{border:3px solid var(--k);text-align:center}.buddyp .big{font-size:84px;line-height:1.1;margin:6px 0}.buddyp b{font:600 20px Fredoka}.buddyp p{margin:6px 0 0}
+@media(prefers-reduced-motion:no-preference){.buddyp .big{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}}
+.cd{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:8px}
+.cd .cde{font-size:34px}.cd div{flex:1;display:grid}.cd b{font:600 20px Fredoka;color:var(--acc)}.cd span{font-weight:600}
+.book{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.stk{font-size:28px;text-align:center;line-height:1.5;position:relative}.book .stk{background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.book .stk.off{color:var(--line);font:600 20px/2 Fredoka}.stk sub{position:absolute;right:3px;bottom:0;font:700 11px "Nunito Sans";color:var(--mut)}
+.gamep{position:relative;overflow:hidden}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.gcard{flex-direction:column;padding:18px;border-radius:18px;gap:4px}.gcard span{font-size:44px}.gcard b{font:600 20px Fredoka}.gcard small{color:var(--mut)}
+.mm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:520px}
+.mm .card{aspect-ratio:1;font:600 clamp(28px,7vw,44px) Fredoka;justify-content:center;background:var(--band);color:var(--bandink);border:0;border-radius:16px;padding:0}
+.mm .card.up{background:var(--bg);border:2px solid var(--line)}.mm .card.got{opacity:.55;cursor:default}
+.q{font:600 clamp(20px,3vw,26px) Fredoka;margin:4px 0 14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;max-width:640px}.opts button{justify-content:center;font-size:17px;min-height:52px}
+.opts .right{background:#1f9d6b;border-color:#1f9d6b;color:#fff;opacity:1}.opts .wrong{background:var(--acc);border-color:var(--acc);color:#fff;opacity:1}
+.win{font:600 20px Fredoka;margin:14px 0 10px}.win .stk{font-size:32px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
 .note{font-size:13px;color:var(--mut);margin-top:14px}
@@ -141,6 +161,7 @@ details.parent h3{font-size:18px;margin:18px 0 8px}
     <button data-v="month">Month</button>
     <button data-v="todos">To-dos</button>
     <button data-v="chores">Chores &amp; rewards</button>
+    <button data-v="fun">Fun zone</button>
     <button data-v="gcal">Google Calendar</button>
     <button data-v="family">Family</button>
   </nav>
@@ -184,10 +205,14 @@ const LS='famhub3';
 const safeColor=c=>/^#[0-9a-f]{6}$/i.test(String(c))?c:'#8a8799';
 const arr=v=>Array.isArray(v)?v:[];
 /* Fill in anything an older saved state lacks, and drop malformed rows. */
+const EMO=/^\p{Extended_Pictographic}[\u{FE0F}\u{200D}\p{Extended_Pictographic}]*$/u;
+function normFun(f){f=f&&typeof f==='object'?f:{};const best={};Object.entries(f.best&&typeof f.best==='object'?f.best:{}).forEach(([k,v])=>{if(+v>0)best[String(k)]=+v});
+  return{countdowns:arr(f.countdowns).filter(c=>c&&c.id&&/^\d{4}-\d\d-\d\d$/.test(c.date)).map(c=>({id:String(c.id),text:String(c.text||'').slice(0,60),date:c.date,emoji:EMO.test(c.emoji)?c.emoji:'🎉'})),
+    stickers:arr(f.stickers).filter(x=>x&&x.who&&EMO.test(x.s)).map(x=>({who:String(x.who),s:x.s,date:String(x.date||'')})),best}}
 function normalize(x){x=x&&typeof x==='object'?x:{};
   const o={members:arr(x.members).filter(m=>m&&m.id&&m.name).map(m=>({id:String(m.id),name:String(m.name).slice(0,40),color:safeColor(m.color),role:m.role==='kid'?'kid':'parent'})),
     todos:arr(x.todos).filter(t=>t&&t.id),calId:x.calId?String(x.calId):null,chores:arr(x.chores).filter(c=>c&&c.id),rewards:arr(x.rewards).filter(r=>r&&r.id),
-    log:arr(x.log).filter(l=>l&&l.id),redeemed:arr(x.redeemed).filter(r=>r&&r.id),approve:x.approve!==false,pinH:typeof x.pinH==='string'?x.pinH:'',t:+x.t||0};
+    log:arr(x.log).filter(l=>l&&l.id),redeemed:arr(x.redeemed).filter(r=>r&&r.id),approve:x.approve!==false,fun:normFun(x.fun),pinH:typeof x.pinH==='string'?x.pinH:'',t:+x.t||0};
   if(!o.members.length)o.members=[{id:'m1',name:'Me',color:'#ef4b3f',role:'parent'}];return o}
 let S=normalize(JSON.parse($('#state').textContent));
 /* Standalone mode only (no Claude runtime): this device's copy. In Claude the published page is the single source of truth. */
@@ -310,7 +335,7 @@ const endPin=ok=>{const r=pinRes;pinRes=null;r?.(ok)};
 $('#pinF').addEventListener('submit',async e=>{e.preventDefault();if(await sha(e.target.elements.pin.value)===S.pinH){unlocked=true;$('#pinDlg').close();endPin(true)}else $('#pinMsg').textContent='That PIN doesn’t match.'});
 $('#pinX').addEventListener('click',()=>$('#pinDlg').close());
 $('#pinDlg').addEventListener('close',()=>endPin(false));
-function burst(id){const c=document.querySelector(`.kid[data-k="${CSS.escape(id)}"]`);if(!c)return;const b=document.createElement('div');b.className='burst';
+function burst(id,el){const c=el||document.querySelector(`.kid[data-k="${CSS.escape(id)}"]`);if(!c)return;const b=document.createElement('div');b.className='burst';
   b.innerHTML=[...Array(18)].map((_,i)=>`<i style="background:${['#ffc83d','#ef4b3f','#2f6fdb','#1f9d6b','#9b51e0'][i%5]};--x:${Math.round(Math.cos(i/18*6.28)*(90+i*4))}px;--y:${Math.round(Math.sin(i/18*6.28)*(70+i*3))}px"></i>`).join('');c.appendChild(b);setTimeout(()=>b.remove(),1000)}
 function choreRow(c,k){const m=mem(c.who);if(!m)return'';const en=entry(c,k),future=k>todayK();
   let act;if(!en)act=future?'<span class="meta">Not yet</span>':`<button class="pri" data-cdone="${esc(c.id)}" data-date="${esc(k)}">Done!</button>`;
@@ -321,7 +346,7 @@ function choresToday(k){const L=S.chores.filter(c=>dueOn(c,k)&&mem(c.who)&&!hidd
   return`<h2 style="font-size:24px;margin:28px 0 12px">Chores</h2><div class="dayv">${L.map(c=>choreRow(c,k)).join('')}</div>`}
 function kidCard(m){const e=Math.max(0,earned(m.id)),b=bal(m.id),st=streak(m.id),lv=Math.floor(e/50)+1,pr=e%50;
   const bd=[['First chore',e>0],['3-day streak',st>=3],['7-day streak',st>=7],['50 stars',e>=50],['100 stars',e>=100],['First reward',S.redeemed.some(r=>r.who===m.id)]];
-  return`<div class="kid" data-k="${esc(m.id)}" style="--k:${safeColor(m.color)}"><h3>${esc(m.name)}</h3><div class="stars">${STAR}${b}</div><p class="hint" style="margin-bottom:10px">stars to spend${st?` · ${st}-day streak`:''}</p>
+  return`<div class="kid" data-k="${esc(m.id)}" style="--k:${safeColor(m.color)}"><h3><span class="buddy" title="${esc(buddy(lv).n)}">${buddy(lv).e}</span>${esc(m.name)}</h3><div class="stars">${STAR}${b}</div><p class="hint" style="margin-bottom:10px">stars to spend${st?` · ${st}-day streak`:''}</p>
   <div class="lvl"><span>Level ${lv}</span><span>${pr}/50 to level ${lv+1}</span></div><div class="meter"><i style="width:${pr*2}%"></i></div>
   <div class="badges">${bd.map(([t,on])=>`<span class="badge${on?'':' off'}">${t}</span>`).join('')}</div></div>`}
 function choresV(){const K=kids(),k=todayK();$('#sub').textContent='Do chores, earn stars, get rewards';
@@ -359,7 +384,80 @@ function choreSubmit(fm,v){if(!['cf','rf','bf','pf'].includes(fm.id))return;gate
   if(fm.id==='rf'){S.rewards.push({id:uid(),text:v('text'),cost:Math.max(1,+v('cost')||1)});save();toast('Reward added')}
   if(fm.id==='bf'){if(!mem(v('who')))return;const p=Math.max(-50,Math.min(50,+v('pts')||0));if(!p)return;S.log.push({id:uid(),chore:null,who:v('who'),date:todayK(),pts:p,text:v('text'),status:'ok',ts:Date.now()});save();if(p>0)burst(v('who'));toast(`${mem(v('who'))?.name} ${p>0?'got':'lost'} ${Math.abs(p)} stars`)}
   if(fm.id==='pf'){const p=v('pin');if(p&&!/^\d{4,8}$/.test(p))return toast('Use 4–8 digits');(p?sha(p):Promise.resolve('')).then(hh=>{S.pinH=hh;unlocked=true;save();toast(p?'PIN saved':'PIN removed')})}})}
-function render(){chips();$('#view').innerHTML={day:dayV,chores:choresV,week:weekV,month:monthV,todos:todosV,gcal:gcalV,family:familyV}[view]();
+/* ---------- fun zone: buddies, countdowns, stickers, mini-games ---------- */
+const BUDDY=[['🥚','Mystery egg'],['🐣','Hatchling'],['🐥','Fluffball'],['🦜','Chatterbird'],['🦚','Showbird'],['🐉','Sky dragon']];
+const buddy=lv=>{const b=BUDDY[Math.min(lv,BUDDY.length)-1];return{e:b[0],n:b[1]}};
+const STICKERS=['🦄','🚀','🌈','🍕','🐙','🦖','🎸','🍩','🐼','⚡','🌻','🐳','🎈','🍉','🦊','⭐','🐝','🎨','🛸','🍦','🐢','🏆','🌋','🦋'];
+const PAIRS=['🎂','🎈','⚽','🎹','📚','🐹','🍦','🎨','🚲','🌈','🧁','🎵'];
+const CD_EMO=['🎉','🎂','🎄','🎃','🏖️','✈️','🎵','⚽','🏫','🎁','🌟','🐣'];
+const MAXSTICK=5;
+let player=null,game=null;
+const sleeps=k=>Math.round((parse(k)-parse(todayK()))/864e5);
+const myStickers=id=>S.fun.stickers.filter(x=>x.who===id);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* A win gives the player one sticker (new ones first), at most MAXSTICK a day. Games never touch stars. */
+function giveSticker(id){if(!mem(id))return null;const k=todayK();if(myStickers(id).filter(x=>x.date===k).length>=MAXSTICK)return'';
+  const have=new Set(myStickers(id).map(x=>x.s)),pool=STICKERS.filter(x=>!have.has(x)),s=(pool.length?pool:STICKERS)[Math.floor(Math.random()*(pool.length||STICKERS.length))];
+  S.fun.stickers.push({who:id,s,date:k});return s}
+function countdownsHTML(){const L=S.fun.countdowns.filter(c=>sleeps(c.date)>=0).sort((a,b)=>a.date.localeCompare(b.date));
+  return`${L.map(c=>{const n=sleeps(c.date);return`<div class="cd"><span class="cde" aria-hidden="true">${c.emoji}</span><div><b>${n===0?'Today!':n===1?'1 sleep':`${n} sleeps`}</b><span>${n===0?'':'until '}${esc(c.text)}</span></div><button class="x" data-cddel="${esc(c.id)}" aria-label="Remove countdown">×</button></div>`}).join('')||'<p class="empty">Nothing to count down to yet.</p>'}
+  <form class="add" id="cdf" style="grid-template-columns:72px minmax(0,1fr) auto;margin:12px 0 0"><select name="emoji" aria-label="Picture">${CD_EMO.map(e=>`<option>${e}</option>`).join('')}</select><input name="text" placeholder="Something fun…" required maxlength="60" aria-label="What’s coming" style="grid-column:span 2"><input name="date" style="grid-column:span 2" type="date" required min="${todayK()}" aria-label="When"><button class="pri">Add</button></form>`}
+function gameHTML(){if(!game)return`<div class="games"><button class="gcard" data-game="mm"><span aria-hidden="true">🃏</span><b>Memory match</b><small>Find all the pairs</small></button><button class="gcard" data-game="dd"><span aria-hidden="true">🔍</span><b>Day detective</b><small>5 calendar riddles</small></button></div>`;
+  const who=mem(game.who)?.name||'',quit=`<button data-gquit>Back to games</button>`;
+  if(game.type==='mm'){const done=game.matched.size===game.deck.length;
+    return`<div class="bar"><h2>Memory match</h2><span class="meta">${esc(who)} · ${game.moves} moves${S.fun.best['mm:'+game.who]?` · best ${S.fun.best['mm:'+game.who]}`:''}</span>${quit}</div>
+    <div class="mm">${game.deck.map((e,i)=>{const up=game.open.includes(i)||game.matched.has(i);return`<button class="card${up?' up':''}${game.matched.has(i)?' got':''}" data-mm="${i}" aria-label="${up?e:'Hidden card'}" ${game.matched.has(i)?'disabled':''}>${up?e:'?'}</button>`}).join('')}</div>
+    ${done?`<p class="win" role="status">All pairs in ${game.moves} moves! ${game.prize?`New sticker: <span class="stk">${game.prize}</span>`:game.prize===''?'(Sticker book is full for today.)':''}</p><button class="pri" data-game="mm">Play again</button>`:''}`}
+  const q=game.qs[game.i];
+  if(!q)return`<div class="bar"><h2>Day detective</h2>${quit}</div><p class="win" role="status">${esc(who)} solved ${game.score} of ${game.qs.length}! ${game.prize?`New sticker: <span class="stk">${game.prize}</span>`:game.score>=4?(game.prize===''?'(Sticker book is full for today.)':''):'Get 4 right to win a sticker.'}</p><button class="pri" data-game="dd">Play again</button>`;
+  return`<div class="bar"><h2>Day detective</h2><span class="meta">${esc(who)} · riddle ${game.i+1} of ${game.qs.length} · ${game.score} right</span>${quit}</div>
+  <p class="q">${esc(q.q)}</p><div class="opts">${q.o.map((o,i)=>`<button data-dd="${i}" class="${game.pick==null?'':i===q.a?'right':i===game.pick?'wrong':''}" ${game.pick==null?'':'disabled'}>${esc(o)}</button>`).join('')}</div>
+  ${game.pick!=null?`<p class="win" role="status">${game.pick===q.a?'Yes! 🎉':`It’s ${esc(q.o[q.a])}.`}</p><button class="pri" data-ddnext>${game.i+1<game.qs.length?'Next riddle':'See score'}</button>`:''}`}
+/* Riddles built from the real date, this family's countdowns and the player's chores. */
+function riddles(who){const t=new Date(),M=[...Array(12)].map((_,i)=>new Date(2000,i,1).toLocaleDateString(undefined,{month:'long'})),D=[...Array(7)].map((_,i)=>addD(new Date(2000,0,2),i).toLocaleDateString(undefined,{weekday:'long'}));
+  const mk=(q,ans,wrong)=>{const o=shuffle([ans,...shuffle(wrong.filter(w=>w!==ans)).slice(0,3)]);return{q,o:o.map(String),a:o.indexOf(ans)}};
+  const nums=(n,lo=0)=>[...new Set([n-2,n-1,n+1,n+2,n+3].filter(x=>x>=lo))];
+  const L=[];const n=2+Math.floor(Math.random()*5);
+  L.push(mk(`Today is ${D[t.getDay()]}. What day will it be in ${n} days?`,D[addD(t,n).getDay()],D));
+  L.push(mk('What day of the week was yesterday?',D[addD(t,-1).getDay()],D));
+  L.push(mk(`It’s ${M[t.getMonth()]} now. Which month comes next?`,M[(t.getMonth()+1)%12],M));
+  L.push(mk('What’s today’s date number?',t.getDate(),nums(t.getDate(),1).filter(x=>x<=31)));
+  const cd=S.fun.countdowns.filter(c=>sleeps(c.date)>0).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  if(cd)L.push(mk(`How many sleeps until ${cd.text}?`,sleeps(cd.date),nums(sleeps(cd.date),1)));
+  const ch=S.chores.filter(c=>c.who===who&&dueOn(c,todayK()));if(ch.length){const c=ch[Math.floor(Math.random()*ch.length)];L.push(mk(`How many stars is “${c.text}” worth?`,c.pts,nums(c.pts,1)))}
+  const w=Math.floor(Math.random()*3)+2;L.push(mk(`How many days are in ${w} weeks?`,w*7,[w*7-7,w*7+7,w*7-1,w*7+1,w*5]));
+  return shuffle(L).slice(0,5)}
+function funV(){const K=kids();$('#sub').textContent='Games, countdowns and stickers';
+  if(!K.length)return`<p class="empty">Mark someone as a kid in the Family tab to start.</p>`;
+  if(!mem(player)||mem(player).role!=='kid')player=K[0].id;
+  const m=mem(player),lv=Math.floor(Math.max(0,earned(m.id))/50)+1,b=buddy(lv),st=myStickers(m.id);
+  return`<div class="bar"><h2>Who’s playing?</h2><div class="row">${K.map(k=>`<button class="chip" style="color:${safeColor(k.color)}" data-player="${esc(k.id)}" aria-pressed="${k.id===player}">${esc(k.name)}</button>`).join('')}</div></div>
+  <div class="fun">
+   <div class="panel buddyp" style="--k:${safeColor(m.color)}"><h3>${esc(m.name)}’s buddy</h3><div class="big" aria-hidden="true">${b.e}</div><b>${esc(b.n)}</b><p>${lv<BUDDY.length?`${50-Math.max(0,earned(m.id))%50} more stars from chores and it grows!`:'Fully grown. Amazing!'}</p></div>
+   <div class="panel"><h3>Countdowns</h3>${countdownsHTML()}</div>
+   <div class="panel"><h3>Sticker book <small>${new Set(st.map(x=>x.s)).size}/${STICKERS.length}</small></h3><div class="book">${STICKERS.map(s=>{const n=st.filter(x=>x.s===s).length;return`<span class="stk${n?'':' off'}" ${n?'':'aria-hidden="true"'}>${n?s:'?'}${n>1?`<sub>×${n}</sub>`:''}</span>`}).join('')}</div><p class="hint" style="margin-top:8px">Win a game to collect stickers (up to ${MAXSTICK} a day).</p></div>
+  </div>
+  <div class="panel gamep" id="game">${gameHTML()}</div>`}
+const drawGame=()=>{const g=$('#game');if(g)g.innerHTML=gameHTML()};
+function funWin(){const g=game;g.prize=giveSticker(g.who);if(g.type==='mm'){const k='mm:'+g.who;if(!S.fun.best[k]||g.moves<S.fun.best[k])S.fun.best[k]=g.moves}
+  save();burst(g.who,$('#game'));if(g.prize)toast(`${mem(g.who)?.name} got a ${g.prize} sticker!`)}
+function funClick(d,t){
+  if(d.player){player=d.player;game=null;render();return true}
+  if(d.game){game=d.game==='mm'?{type:'mm',who:player,deck:shuffle([...shuffle(PAIRS).slice(0,6)].flatMap(e=>[e,e])),open:[],matched:new Set(),moves:0}
+    :{type:'dd',who:player,qs:riddles(player),i:0,score:0,pick:null};drawGame();$('#game button')?.focus();return true}
+  if(d.gquit!==undefined){game=null;drawGame();return true}
+  if(d.mm!==undefined&&game?.type==='mm'){const i=+d.mm;if(game.lock||game.open.includes(i)||game.matched.has(i))return true;game.open.push(i);
+    if(game.open.length===2){game.moves++;const[a,b]=game.open;
+      if(game.deck[a]===game.deck[b]){game.matched.add(a);game.matched.add(b);game.open=[];if(game.matched.size===game.deck.length){funWin();return true}}
+      else{game.lock=true;const g=game;setTimeout(()=>{if(game!==g)return;g.open=[];g.lock=false;drawGame()},900)}}
+    drawGame();document.querySelector(`[data-mm="${i}"]`)?.focus();return true}
+  if(d.dd!==undefined&&game?.type==='dd'&&game.pick==null){game.pick=+d.dd;if(game.pick===game.qs[game.i].a)game.score++;drawGame();$('[data-ddnext]')?.focus();return true}
+  if(d.ddnext!==undefined&&game?.type==='dd'){game.i++;game.pick=null;if(game.i>=game.qs.length&&game.score>=4)funWin();else drawGame();$('#game button')?.focus();return true}
+  if(d.cddel){S.fun.countdowns=S.fun.countdowns.filter(c=>c.id!==d.cddel);save();return true}
+  return false}
+function funSubmit(fm,v){if(fm.id!=='cdf')return;const dt=v('date');if(!/^\d{4}-\d\d-\d\d$/.test(dt)||dt<todayK())return toast('Pick a day from today on');
+  S.fun.countdowns.push({id:uid(),text:v('text'),date:dt,emoji:CD_EMO.includes(v('emoji'))?v('emoji'):'🎉'});save();toast('Countdown added')}
+function render(){chips();$('#view').innerHTML={day:dayV,chores:choresV,fun:funV,week:weekV,month:monthV,todos:todosV,gcal:gcalV,family:familyV}[view]();
   document.querySelectorAll('nav.tabs button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));watch()}
 
 /* Persist S. Inside Claude: re-publish the page with S embedded (all open views reload to it).
@@ -425,7 +523,7 @@ $('#view').addEventListener('click',async e=>{const t=e.target.closest('button,[
   else if(d.new!==undefined)openEv(null,key(cursor)>=key(new Date())?key(cursor):null);
   else if(d.e)openEv(events.find(x=>x.id===d.e));
   else if(d.day){cursor=parse(d.day);view='day';location.hash='day';render()}
-  else if(choreClick(d,t))return;
+  else if(choreClick(d,t)||funClick(d,t))return;
   else if(d.refresh!==undefined)refresh();
   else if(d.allow!==undefined){busy(t,true,'Asking…');try{await mcp.callTool(GC,'list_events',listInput());refresh()}catch(err){gMsg=errText(err);render()}}
   else if(d.tdel){S.todos=S.todos.filter(x=>x.id!==d.tdel);save()}
@@ -443,9 +541,9 @@ $('#view').addEventListener('change',e=>{const id=e.target.dataset.t;if(id){cons
 $('#view').addEventListener('submit',e=>{e.preventDefault();const fm=e.target,v=n=>fm.elements[n].value.trim();
   if(fm.id==='tf'){S.todos.push({id:uid(),text:v('text'),who:v('who'),due:v('due'),done:false});save();$('#tf [name=text]').focus()}
   if(fm.id==='mf'){if(S.members.some(m=>m.name.toLowerCase()===v('name').toLowerCase()))return toast('That name is already in the family');S.members.push({id:uid(),name:v('name'),color:v('color'),role:'parent'});save()}
-  choreSubmit(fm,v);});
+  choreSubmit(fm,v);funSubmit(fm,v);});
 
-const h=location.hash.slice(1);if(['day','week','month','todos','chores','gcal','family'].includes(h))view=h;
+const h=location.hash.slice(1);if(['day','week','month','todos','chores','fun','gcal','family'].includes(h))view=h;
 render();
 const use=window.claude?.use;
 if(use){use('artifact').then(a=>{artifact=a;if(!a){standalone=true;loadLocal();render()}}).catch(()=>{standalone=true;loadLocal();render()});

@@ -1,6 +1,6 @@
 # Family Hub
 
-Single-page family planner: day/week/month calendar synced with Google Calendar (when opened as a Claude artifact), to-dos, chores with stars and rewards, and a parent PIN.
+Single-page family planner: day/week/month calendar synced with Google Calendar (when opened as a Claude artifact), to-dos, chores with stars and rewards, a parent PIN, and a kids’ Fun zone (grow-with-stars buddy, countdowns, sticker book, Memory match and Day detective games).
 
 - `index.html` — the whole app. Opened directly in a browser it runs standalone and saves to localStorage.
 - `tests/e2e.mjs` — Playwright end-to-end tests (standalone mode plus a mocked Claude runtime).

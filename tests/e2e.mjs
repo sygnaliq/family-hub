@@ -126,6 +126,52 @@ await test('chores: parent PIN gates approvals', async p => {
   await row.locator('.pts', { hasText: '+3 stars' }).waitFor();
 });
 
+await test('fun zone: countdowns, buddy, memory match wins a sticker', async p => {
+  await p.click('nav.tabs [data-v=fun]');
+  assert.match(await p.locator('.cd').first().innerText(), /Ivaan’s concert/);
+  assert.match(await p.locator('.buddyp').innerText(), /Mystery egg/);
+  const d = key(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 3));
+  await p.fill('#cdf [name=text]', 'Grandma visits');
+  await p.fill('#cdf [name=date]', d);
+  await p.click('#cdf button');
+  await p.locator('.cd', { hasText: '3 sleeps' }).filter({ hasText: 'Grandma visits' }).waitFor();
+  await p.click('[data-player=m4]');
+  await p.click('[data-game=mm]');
+  const seen = {};
+  const flip = async i => { await p.click(`[data-mm="${i}"]`); return p.locator(`[data-mm="${i}"]`).getAttribute('aria-label'); };
+  const done = new Set();
+  for (let i = 0; i < 12; i++) {
+    if (done.has(i)) continue;
+    const e = await flip(i);
+    const j = Object.keys(seen).map(Number).find(k => seen[k] === e && !done.has(k) && k !== i);
+    if (j !== undefined) { await flip(j); done.add(i); done.add(j); continue; }
+    seen[i] = e;
+    const k = [...Array(12).keys()].find(x => x > i && seen[x] === undefined && !done.has(x));
+    const e2 = await flip(k);
+    if (e2 === e) { done.add(i); done.add(k); } else { seen[k] = e2; await p.locator('.mm .card.up:not(.got)').first().waitFor({ state: 'detached' }); }
+  }
+  await p.locator('.win', { hasText: 'New sticker' }).waitFor();
+  assert.equal(await p.locator('.book .stk:not(.off)').count(), 1);
+  await p.reload();
+  await p.click('[data-player=m4]');
+  assert.equal(await p.locator('.book .stk:not(.off)').count(), 1, 'sticker persisted');
+  await p.click('nav.tabs [data-v=chores]');
+  assert.equal(await p.locator('.kid[data-k=m4] .buddy').innerText(), '🥚');
+});
+
+await test('fun zone: day detective plays five riddles', async p => {
+  await p.click('nav.tabs [data-v=fun]');
+  await p.click('[data-game=dd]');
+  for (let i = 0; i < 5; i++) {
+    await p.click('[data-dd="0"]');
+    await p.locator('.opts .right').waitFor();
+    await p.click('[data-ddnext]');
+  }
+  await p.locator('.win', { hasText: /solved \d of 5/ }).waitFor();
+  const stars = await p.evaluate(() => JSON.parse(localStorage.getItem('famhub3') || '{"log":[]}').log.length);
+  assert.equal(stars, 0, 'games never give stars');
+});
+
 await test('claude: shows Google events with member tags and picks Family calendar', async p => {
   const ev = p.locator('.week .ev', { hasText: 'Soccer practice' });
   await ev.waitFor();
