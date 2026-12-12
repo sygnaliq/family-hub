@@ -233,7 +233,8 @@ function watch(){if(!mcp||!calsReady||!['day','week','month'].includes(view))ret
     else{const c=ev.error?.code;
       if(['needs_reauth','server_not_connected','blocked_by_policy','not_in_manifest','selection_required','approval_required','not_granted','capability_disabled'].includes(c))events=[];
       gState=c==='approval_required'?'approve':'err';gMsg=errText(ev.error)}
-    render()},{cache:{staleTime:60000,gcTime:600000},refetchInterval:120000})}
+    /* Only calendar views show events: re-rendering others would wipe forms mid-typing. */
+    if(['day','week','month'].includes(view))render()},{cache:{staleTime:60000,gcTime:600000},refetchInterval:120000})}
 function errText(e){const c=e?.code;return{
   needs_reauth:'Google Calendar needs reconnecting: claude.ai → Settings → Connectors.',
   server_not_connected:'Add Google Calendar in claude.ai → Settings → Connectors.',
@@ -379,7 +380,10 @@ const descOf=(who,notes)=>{const n=who.map(w=>mem(w)?.name).filter(Boolean);retu
 const dlg=$('#dlg'),f=$('#evf');
 function openEv(e,date){editing=e||null;$('#dlgT').textContent=e?'Edit activity':'New activity';$('#dMsg').textContent='';
   f.elements.title.value=e?.title||'';f.elements.date.value=e?key(e.s):(date||key(new Date()));f.elements.loc.value=e?.loc||'';f.elements.notes.value=e?.notes||'';
-  f.elements.start.value=e&&!e.allDay?hm(e.s):'';f.elements.end.value=e&&!e.allDay?hm(e.e):'';f.elements.repeat.value='none';f.elements.remind.value=e?e.remind:'';
+  f.elements.start.value=e&&!e.allDay?hm(e.s):'';f.elements.end.value=e&&!e.allDay?hm(e.e):'';f.elements.repeat.value='none';
+  /* Keep a reminder set in Google that the list doesn't offer, so saving doesn't reset it. */
+  const rs=f.elements.remind;rs.querySelector('[data-custom]')?.remove();const rv=e?e.remind:'';
+  if(![...rs.options].some(o=>o.value===rv)){const o=new Option(`${rv} minutes before`,rv);o.dataset.custom='';rs.add(o,rs.options[rs.options.length-1])}rs.value=rv;
   $('#dDays').innerHTML=DOW.map((d,i)=>`<label><input type="checkbox" name="day" value="${i}">${d}</label>`).join('');$('#dDays').hidden=true;
   $('#dWho').innerHTML=S.members.map(m=>`<label><input type="checkbox" name="who" value="${esc(m.id)}" ${e?.who.includes(m.id)?'checked':''}><span class="dot" style="background:${safeColor(m.color)}"></span>${esc(m.name)}</label>`).join('');
   $('#dRep').hidden=!!e;$('#dScope').hidden=!e?.rid;f.elements.scope[0].checked=true;scopeUI();

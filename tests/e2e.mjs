@@ -13,7 +13,8 @@ const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())
 const mockClaude = ({ todayKey }) => {
   window.__pub = []; window.__calls = [];
   const events = [{ id: 'e1', summary: 'Soccer practice', start: { dateTime: `${todayKey}T16:00:00` }, end: { dateTime: `${todayKey}T17:00:00` },
-    description: 'Who: Ivaan\n\nBring water', location: 'Park', htmlLink: 'https://calendar.google.com/x' }];
+    description: 'Who: Ivaan\n\nBring water', location: 'Park', htmlLink: 'https://calendar.google.com/x',
+    reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 15 }] } }];
   const mcp = {
     callTool: async (srv, tool, input) => {
       window.__calls.push({ tool, input });
@@ -21,7 +22,7 @@ const mockClaude = ({ todayKey }) => {
       if (tool === 'create_event') { events.push({ id: 'n' + events.length, summary: input.summary, start: { dateTime: input.startTime }, end: { dateTime: input.endTime }, description: input.description }); return { payload: {} }; }
       return { payload: {} };
     },
-    watchTool: (srv, tool, input, cb) => { const t = setTimeout(() => cb({ type: 'data', result: { payload: { events: [...events] }, cache: { storedAt: Date.now() } } }), 10); return () => clearTimeout(t); },
+    watchTool: (srv, tool, input, cb) => { window.__watchCb = cb; const t = setTimeout(() => cb({ type: 'data', result: { payload: { events: [...events] }, cache: { storedAt: Date.now() } } }), 10); return () => clearTimeout(t); },
     invalidate: async () => {}
   };
   window.claude = { use: async n => n === 'artifact' ? { publish: async h => { window.__pub.push(h); } } : n === 'mcp' ? mcp : null };
@@ -160,6 +161,25 @@ await test('claude: saving republishes page with new state', async p => {
   assert.match(html, /^<!DOCTYPE html>/);
   assert.match(html, /Return library books/);
   assert.ok(!html.includes('window.__pub'), 'no injected scripts');
+}, { claude: true });
+
+await test('claude: editing keeps a custom Google reminder', async p => {
+  const ev = p.locator('.week .ev', { hasText: 'Soccer practice' });
+  await ev.waitFor(); await ev.click();
+  assert.equal(await p.locator('#evf [name=remind]').inputValue(), '15');
+  await p.fill('#evf [name=title]', 'Soccer match');
+  await p.click('#dSave');
+  await p.waitForFunction(() => window.__calls.some(c => c.tool === 'update_event'));
+  const call = (await p.evaluate(() => window.__calls)).find(c => c.tool === 'update_event');
+  assert.equal(call.input.useDefaultReminders, undefined, 'reminder left alone');
+}, { claude: true });
+
+await test('claude: calendar refresh does not wipe a half-typed to-do', async p => {
+  await p.locator('.week .ev').first().waitFor();
+  await p.click('nav.tabs [data-v=todos]');
+  await p.fill('#tf [name=text]', 'Half typed');
+  await p.evaluate(() => window.__watchCb({ type: 'data', result: { payload: { events: [] }, cache: { storedAt: Date.now() } } }));
+  assert.equal(await p.locator('#tf [name=text]').inputValue(), 'Half typed');
 }, { claude: true });
 
 // Installable app: serve the folder over http, check manifest + service worker, then reload offline.
