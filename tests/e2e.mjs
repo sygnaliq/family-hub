@@ -126,6 +126,28 @@ await test('chores: parent PIN gates approvals', async p => {
   await row.locator('.pts', { hasText: '+3 stars' }).waitFor();
 });
 
+await test('routine: typical day is pre-filled, add and remove persist', async p => {
+  await p.click('nav.tabs [data-v=routine]');
+  await p.locator('.rt li').first().waitFor();
+  assert.equal(await p.locator('.rt li').count(), 12);
+  const first = await p.locator('.rt li').first().innerText();
+  assert.match(first, /6:00 am/); assert.match(first, /wake up/i);
+  assert.match(await p.locator('.rt li').filter({ has: p.locator('b', { hasText: /^School$/ }) }).innerText(), /9:30 am – 1:30 pm[\s\S]*Kids/);
+  assert.match(await p.locator('.rt li', { hasText: 'Yoga' }).innerText(), /Dad/);
+  await p.fill('#rtf [name=start]', '15:00'); await p.fill('#rtf [name=end]', '16:00');
+  await p.fill('#rtf [name=text]', 'Homework'); await p.selectOption('#rtf [name=who]', 'kids');
+  await p.click('#rtf button');
+  await p.locator('.rt li', { hasText: 'Homework' }).waitFor();
+  const texts = await p.locator('.rt li b').allInnerTexts();
+  assert.ok(texts.findIndex(x => x.includes('Homework')) > texts.findIndex(x => x.includes('Afternoon snack')));
+  await p.click('.rt li:has-text("Yoga") .x');
+  await p.reload(); await p.locator('.rt li').first().waitFor();
+  assert.equal(await p.locator('.rt li', { hasText: 'Homework' }).count(), 1);
+  assert.equal(await p.locator('.rt li', { hasText: 'Yoga' }).count(), 0);
+  await p.click('#chips [data-m=m3]'); await p.click('#chips [data-m=m4]');
+  assert.equal(await p.locator('.rt li', { hasText: 'Homework' }).count(), 0, 'kids-only block hides with kid chips');
+});
+
 await test('claude: shows Google events with member tags and picks Family calendar', async p => {
   const ev = p.locator('.week .ev', { hasText: 'Soccer practice' });
   await ev.waitFor();
