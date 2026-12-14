@@ -123,6 +123,13 @@ details.parent h3{font-size:18px;margin:18px 0 8px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
 .note{font-size:13px;color:var(--mut);margin-top:14px}
+.rt{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.rt li{display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:10px 14px}
+.rt time{font:600 18px Fredoka;white-space:nowrap}.rt b{font-size:17px}.rt .who{gap:4px;margin-top:4px;font-size:13px;color:var(--mut);align-items:center}
+.rt li.past{opacity:.55}.rt li.now{box-shadow:0 0 0 2px var(--acc)}
+.upnext{display:flex;flex-wrap:wrap;gap:8px 18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:-4px 0 16px;font-size:15px}
+form.add.rtf{grid-template-columns:110px 110px minmax(0,2fr) minmax(0,1fr) auto}
+@media(max-width:600px){.rt li{grid-template-columns:minmax(0,1fr) auto}.rt time{grid-column:1/-1;font-size:16px}form.add.rtf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.add.rtf input[name=text]{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:900px){.week{grid-template-columns:minmax(0,1fr)}.day{min-height:0}.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.bar h2{flex:1 0 100%;font-size:22px}.bar button.pri{margin-left:auto}nav.tabs{gap:0;scrollbar-width:none;margin-top:14px}nav.tabs::-webkit-scrollbar{display:none}nav.tabs button{font-size:15px;padding:10px 12px}.chip{padding:4px 10px;min-height:36px}}
@@ -139,6 +146,7 @@ details.parent h3{font-size:18px;margin:18px 0 8px}
     <button data-v="day">Day</button>
     <button data-v="week">Week</button>
     <button data-v="month">Month</button>
+    <button data-v="routine">Our day</button>
     <button data-v="todos">To-dos</button>
     <button data-v="chores">Chores &amp; rewards</button>
     <button data-v="gcal">Google Calendar</button>
@@ -188,7 +196,16 @@ function normalize(x){x=x&&typeof x==='object'?x:{};
   const o={members:arr(x.members).filter(m=>m&&m.id&&m.name).map(m=>({id:String(m.id),name:String(m.name).slice(0,40),color:safeColor(m.color),role:m.role==='kid'?'kid':'parent'})),
     todos:arr(x.todos).filter(t=>t&&t.id),calId:x.calId?String(x.calId):null,chores:arr(x.chores).filter(c=>c&&c.id),rewards:arr(x.rewards).filter(r=>r&&r.id),
     log:arr(x.log).filter(l=>l&&l.id),redeemed:arr(x.redeemed).filter(r=>r&&r.id),approve:x.approve!==false,pinH:typeof x.pinH==='string'?x.pinH:'',t:+x.t||0};
-  if(!o.members.length)o.members=[{id:'m1',name:'Me',color:'#ef4b3f',role:'parent'}];return o}
+  if(!o.members.length)o.members=[{id:'m1',name:'Me',color:'#ef4b3f',role:'parent'}];
+  const T=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v))?String(v):'';
+  o.routine=Array.isArray(x.routine)?x.routine.filter(r=>r&&r.id&&T(r.start)&&r.text).map(r=>({id:String(r.id),start:T(r.start),end:T(r.end),text:String(r.text).slice(0,80),who:String(r.who||'all')})):defaultRoutine(o.members);
+  return o}
+/* The family's usual school day; only used until the routine is first saved. "who" is all, parents, kids or a member id. */
+function defaultRoutine(M){const dad=(M.find(m=>/^(dad|saurabh)$/i.test(m.name))||M.filter(m=>m.role!=='kid')[1]||M[0]).id;
+  return[['06:00','','Mom & Dad wake up','parents'],['06:00','07:00','Yoga',dad],['08:00','','Kids wake up','kids'],['08:00','09:00','Drink milk & get ready for school','kids'],
+    ['09:00','09:30','Leave for school','all'],['09:30','13:30','School','kids'],['13:30','14:00','Pick up kids & head home','all'],['14:00','14:30','Afternoon snack · Dad’s 1st protein meal','all'],
+    ['17:00','18:00','Dinner prep','parents'],['18:00','19:00','Dinner','all'],['19:00','20:00','Tidy up the house','all'],['20:00','20:30','Wrap up the day','all']]
+    .map(([start,end,text,who],i)=>({id:'r'+i,start,end,text,who}))}
 let S=normalize(JSON.parse($('#state').textContent));
 /* Standalone mode only (no Claude runtime): this device's copy. In Claude the published page is the single source of truth. */
 function loadLocal(){try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(l&&l.t>(S.t||0))S=normalize(l)}catch(_){}}
@@ -259,7 +276,7 @@ function chips(){$('#chips').innerHTML=S.members.map(m=>`<button class="chip" da
 const evBtn=(e,d)=>`<button class="ev" style="--c:${evColor(e)}" data-e="${esc(e.id)}"><time>${e.allDay?'All day':fmtT(e.s)+(+e.e>+e.s&&key(e.e)===key(e.s)?' – '+fmtT(e.e):'')}</time><b>${esc(e.title||'(No title)')}</b>${e.loc?`<time>${esc(e.loc)}</time>`:''}<span class="dots">${dots(e.who)}</span></button>`;
 function dayV(){const d=range()[0],ev=on(d),now=new Date(),isT=key(d)===key(now);
   $('#sub').textContent=isT?'Today':d.toLocaleDateString(undefined,{weekday:'long'});
-  return `<div class="bar"><h2>${esc(d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}))}</h2><button data-nav="-1" aria-label="Previous day">‹</button><button data-nav="0">Today</button><button data-nav="1" aria-label="Next day">›</button><button class="pri" data-new ${mcp?'':'disabled'}>+ Add activity</button></div>${statusBar()}
+  return `<div class="bar"><h2>${esc(d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}))}</h2><button data-nav="-1" aria-label="Previous day">‹</button><button data-nav="0">Today</button><button data-nav="1" aria-label="Next day">›</button><button class="pri" data-new ${mcp?'':'disabled'}>+ Add activity</button></div>${statusBar()}${isT?upNext():''}
   <div class="dayv">${ev.map(e=>{const past=isT&&!e.allDay&&e.e<now,cur=isT&&(e.allDay||(e.s<=now&&e.e>now));return`<div class="slot${past?' past':''}${cur&&!e.allDay?' now':''}"><time>${e.allDay?'All day':fmtT(e.s)}</time><button class="ev" style="--c:${evColor(e)}" data-e="${esc(e.id)}"><b>${esc(e.title||'(No title)')}${cur&&!e.allDay?'<span class="tag">Now</span>':''}</b><time>${e.allDay?'':fmtT(e.s)+' – '+fmtT(e.e)}${e.loc?' · '+esc(e.loc):''}</time>${e.notes?`<time>${esc(e.notes.slice(0,140))}</time>`:''}<span class="dots">${dots(e.who)}</span></button></div>`}).join('')||`<p class="empty">${gState==='loading'?'Loading…':'Nothing planned. A free day!'}</p>`}</div>
   ${choresToday(key(d))}`}
 function weekV(){const[s]=range(),t=key(new Date());
@@ -286,6 +303,23 @@ function gcalV(){
    <div class="panel"><h3>On iPhone or Mac</h3><p>Add your Google account to Apple Calendar and the same events appear there.</p>
    <p class="note"><b>iPhone:</b> Settings → Apps → Calendar → Calendar Accounts → Add Account → Google.<br><b>Mac:</b> Calendar → Settings → Accounts → + → Google.<br>Then turn on the “${esc(calName())}” calendar.</p>
    <a class="btn" href="https://calendar.google.com/" target="_blank" rel="noopener">Open Google Calendar</a></div></div>`}
+const rtWho=w=>w==='all'?S.members.map(m=>m.id):w==='parents'?S.members.filter(m=>m.role!=='kid').map(m=>m.id):w==='kids'?S.members.filter(m=>m.role==='kid').map(m=>m.id):mem(w)?[w]:[];
+const rtLabel=w=>({all:'Everyone',parents:'Parents',kids:'Kids'}[w]||mem(w)?.name||'Someone');
+const fmtHM=t=>{const[h,m]=t.split(':').map(Number);return fmtT(new Date(2000,0,1,h,m))};
+const rtSorted=()=>[...S.routine].sort((a,b)=>a.start.localeCompare(b.start)||(a.end||a.start).localeCompare(b.end||b.start));
+/* now = blocks running at this minute; next = the first block that starts later today. */
+function rtNow(){const n=hm(new Date()),L=rtSorted();return{n,now:L.filter(r=>r.end?r.start<=n&&n<r.end:r.start===n),next:L.find(r=>r.start>n)}}
+function upNext(btn=true){if(!S.routine.length)return'';const{now,next}=rtNow();if(!now.length&&!next)return'';
+  return`<div class="upnext">${now.length?`<span><b>Now:</b> ${now.map(r=>esc(r.text)).join(' · ')}</span>`:''}${next?`<span><b>Next:</b> ${esc(fmtHM(next.start))} ${esc(next.text)}</span>`:''}${btn?`<button data-v2="routine" style="min-height:32px;padding:3px 10px;font-size:14px;margin-left:auto">Our day</button>`:''}</div>`}
+function routineV(){$('#sub').textContent='Our typical school day';const{n}=rtNow();
+  const L=rtSorted().filter(r=>{const w=rtWho(r.who);return!w.length||w.some(id=>!hidden.has(id))});
+  const opts=`<option value="all">Everyone</option><option value="parents">Parents</option><option value="kids">Kids</option>${S.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}`;
+  return`<div class="bar"><h2>A typical day</h2></div>${upNext(false)}
+  <ul class="rt">${L.map(r=>{const w=rtWho(r.who),past=(r.end||r.start)<n&&!(r.end&&r.start<=n&&n<r.end),cur=r.end?r.start<=n&&n<r.end:r.start===n;
+    return`<li class="${past?'past':''}${cur?' now':''}" style="--c:${w.length===1?safeColor(mem(w[0])?.color):'var(--acc)'}"><time>${esc(fmtHM(r.start))}${r.end?' – '+esc(fmtHM(r.end)):''}</time><div><b>${esc(r.text)}${cur?'<span class="tag">Now</span>':''}</b><div class="who">${dots(w)}<span>${esc(rtLabel(r.who))}</span></div></div><button class="x" data-rtdel="${esc(r.id)}" aria-label="Remove ${esc(r.text)}">×</button></li>`}).join('')||'<p class="empty">Nothing in the routine yet.</p>'}</ul>
+  <h3 style="font-size:20px;margin:24px 0 8px">Add to the routine</h3>
+  <form class="add rtf" id="rtf"><input name="start" type="time" required aria-label="Starts"><input name="end" type="time" aria-label="Ends (optional)"><input name="text" placeholder="e.g. Homework" required maxlength="80" aria-label="What happens"><select name="who" aria-label="Who">${opts}</select><button class="pri">Add</button></form>
+  <p class="hint">Times are the same every day. Leave “ends” empty for a moment like waking up.</p>`}
 function familyV(){
   $('#sub').textContent=`${S.members.length} people`;
   return `<div class="bar"><h2>Family members</h2></div><p class="hint" style="margin-bottom:14px">People are tagged in Google event descriptions as “Who: Name, Name”, so tags survive edits made in Google too.</p>
@@ -359,7 +393,7 @@ function choreSubmit(fm,v){if(!['cf','rf','bf','pf'].includes(fm.id))return;gate
   if(fm.id==='rf'){S.rewards.push({id:uid(),text:v('text'),cost:Math.max(1,+v('cost')||1)});save();toast('Reward added')}
   if(fm.id==='bf'){if(!mem(v('who')))return;const p=Math.max(-50,Math.min(50,+v('pts')||0));if(!p)return;S.log.push({id:uid(),chore:null,who:v('who'),date:todayK(),pts:p,text:v('text'),status:'ok',ts:Date.now()});save();if(p>0)burst(v('who'));toast(`${mem(v('who'))?.name} ${p>0?'got':'lost'} ${Math.abs(p)} stars`)}
   if(fm.id==='pf'){const p=v('pin');if(p&&!/^\d{4,8}$/.test(p))return toast('Use 4–8 digits');(p?sha(p):Promise.resolve('')).then(hh=>{S.pinH=hh;unlocked=true;save();toast(p?'PIN saved':'PIN removed')})}})}
-function render(){chips();$('#view').innerHTML={day:dayV,chores:choresV,week:weekV,month:monthV,todos:todosV,gcal:gcalV,family:familyV}[view]();
+function render(){chips();$('#view').innerHTML={day:dayV,chores:choresV,week:weekV,month:monthV,todos:todosV,gcal:gcalV,family:familyV,routine:routineV}[view]();
   document.querySelectorAll('nav.tabs button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));watch()}
 
 /* Persist S. Inside Claude: re-publish the page with S embedded (all open views reload to it).
@@ -428,12 +462,14 @@ $('#view').addEventListener('click',async e=>{const t=e.target.closest('button,[
   else if(choreClick(d,t))return;
   else if(d.refresh!==undefined)refresh();
   else if(d.allow!==undefined){busy(t,true,'Asking…');try{await mcp.callTool(GC,'list_events',listInput());refresh()}catch(err){gMsg=errText(err);render()}}
+  else if(d.v2){view=d.v2;location.hash=view;render()}
+  else if(d.rtdel){S.routine=S.routine.filter(x=>x.id!==d.rtdel);save()}
   else if(d.tdel){S.todos=S.todos.filter(x=>x.id!==d.tdel);save()}
   else if(d.clear!==undefined){S.todos=S.todos.filter(x=>!x.done);save()}
   else if(d.tcal){const x=S.todos.find(y=>y.id===d.tcal);if(!x||x.cal)return;busy(t,true,'Adding…');
     try{await call('create_event',{summary:'To do: '+x.text,allDay:true,startTime:x.due+'T00:00:00',endTime:key(addD(parse(x.due),1))+'T00:00:00',description:descOf(x.who?[x.who]:[],'From Family Hub to-dos')});x.cal=true;save();toast('Added to Google Calendar')}
     catch(err){toast(writeErr(err));busy(t,false,'To calendar')}}
-  else if(d.mdel){if(S.members.length<2)return toast('Keep at least one person');gate().then(ok=>{if(!ok)return;S.members=S.members.filter(m=>m.id!==d.mdel);S.chores=S.chores.filter(c=>c.who!==d.mdel);S.todos.forEach(x=>{if(x.who===d.mdel)x.who=''});save()})}});
+  else if(d.mdel){if(S.members.length<2)return toast('Keep at least one person');gate().then(ok=>{if(!ok)return;S.members=S.members.filter(m=>m.id!==d.mdel);S.chores=S.chores.filter(c=>c.who!==d.mdel);S.todos.forEach(x=>{if(x.who===d.mdel)x.who=''});S.routine.forEach(r=>{if(r.who===d.mdel)r.who='all'});save()})}});
 $('#view').addEventListener('keydown',e=>{const c=e.target.closest?.('[data-day]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.click()}});
 $('#view').addEventListener('change',e=>{const id=e.target.dataset.t;if(id){const x=S.todos.find(t=>t.id===id);if(x){x.done=e.target.checked;save()}}
   if(e.target.dataset.role){const m=mem(e.target.dataset.role),val=e.target.value;gate().then(ok=>{if(ok&&m){m.role=val;save()}else render()})}
@@ -443,9 +479,10 @@ $('#view').addEventListener('change',e=>{const id=e.target.dataset.t;if(id){cons
 $('#view').addEventListener('submit',e=>{e.preventDefault();const fm=e.target,v=n=>fm.elements[n].value.trim();
   if(fm.id==='tf'){S.todos.push({id:uid(),text:v('text'),who:v('who'),due:v('due'),done:false});save();$('#tf [name=text]').focus()}
   if(fm.id==='mf'){if(S.members.some(m=>m.name.toLowerCase()===v('name').toLowerCase()))return toast('That name is already in the family');S.members.push({id:uid(),name:v('name'),color:v('color'),role:'parent'});save()}
+  if(fm.id==='rtf'){const st=v('start'),en=v('end');if(en&&en<=st)return toast('End time should be after the start');S.routine.push({id:uid(),start:st,end:en,text:v('text'),who:v('who')||'all'});save()}
   choreSubmit(fm,v);});
 
-const h=location.hash.slice(1);if(['day','week','month','todos','chores','gcal','family'].includes(h))view=h;
+const h=location.hash.slice(1);if(['day','week','month','routine','todos','chores','gcal','family'].includes(h))view=h;
 render();
 const use=window.claude?.use;
 if(use){use('artifact').then(a=>{artifact=a;if(!a){standalone=true;loadLocal();render()}}).catch(()=>{standalone=true;loadLocal();render()});
