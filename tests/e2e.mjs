@@ -148,6 +148,18 @@ await test('routine: typical day is pre-filled, add and remove persist', async p
   assert.equal(await p.locator('.rt li', { hasText: 'Homework' }).count(), 0, 'kids-only block hides with kid chips');
 });
 
+await test('routine: Now / Next moves on as the clock passes', async p => {
+  const d = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 8, 58);
+  await p.clock.install({ time: d }); await p.goto(URL_ + '#routine'); await p.reload();
+  await p.locator('.upnext').waitFor();
+  assert.match(await p.locator('.upnext').innerText(), /Now:.*Drink milk/);
+  await p.clock.runFor(3 * 60 * 1000);
+  assert.match(await p.locator('.upnext').innerText(), /Now:.*Leave for school/);
+  await p.fill('#rtf [name=text]', 'Half typed');
+  await p.clock.runFor(45 * 60 * 1000);
+  assert.equal(await p.locator('#rtf [name=text]').inputValue(), 'Half typed', 'no re-render while typing');
+});
+
 await test('claude: shows Google events with member tags and picks Family calendar', async p => {
   const ev = p.locator('.week .ev', { hasText: 'Soccer practice' });
   await ev.waitFor();

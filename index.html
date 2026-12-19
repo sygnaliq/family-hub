@@ -484,6 +484,11 @@ $('#view').addEventListener('submit',e=>{e.preventDefault();const fm=e.target,v=
 
 const h=location.hash.slice(1);if(['day','week','month','routine','todos','chores','gcal','family'].includes(h))view=h;
 render();
+/* Keep "Now / Next" current on a hub left open all day. Skip while someone is typing in a form, so nothing they entered is lost. */
+let lastMin=hm(new Date());
+setInterval(()=>{const n=hm(new Date());if(n===lastMin)return;
+  const busyForm=[...document.querySelectorAll('#view form')].some(fm=>fm.contains(document.activeElement)||[...fm.elements].some(el=>el.matches('input:not([type=checkbox],[type=radio],[type=color],[type=number]),textarea')&&el.value));
+  if(busyForm||!['day','routine'].includes(view)||document.querySelector('dialog[open]'))return;lastMin=n;render()},15000);
 const use=window.claude?.use;
 if(use){use('artifact').then(a=>{artifact=a;if(!a){standalone=true;loadLocal();render()}}).catch(()=>{standalone=true;loadLocal();render()});
   /* Resolve which calendar to show before the first read, so the primary calendar never flashes up. */
